@@ -1,0 +1,42 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Loyihani yuklash
+        uses: actions/checkout@v4
+
+      - name: Node.js o‘rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 o‘rnatish
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Kutubxonalarni o‘rnatish
+        run: npm install
+
+      - name: Android loyiha yaratish
+        run: npx cap add android
+
+      - name: APK kompilyatsiya qilish
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Tayyor APK ni saqlash
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeteoPro-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
