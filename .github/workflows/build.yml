@@ -32,8 +32,8 @@ jobs:
       - name: Kalitni ko'chirish, versiya va imzoni build.gradle ichiga toza yozish
         run: |
           cp obhavo.jks android/app/obhavo.jks
-          VER_CODE=$((10 + ${{ github.run_number }}))
-          VER_NAME="1.0.${{ github.run_number }}"
+          export VER_CODE=$((10 + ${{ github.run_number }}))
+          export VER_NAME="1.0.${{ github.run_number }}"
 
           node -e '
           const fs = require("fs");
@@ -60,7 +60,7 @@ jobs:
             "$1\n            signingConfig signingConfigs.release"
           );
           fs.writeFileSync(p, g, "utf8");
-          ' VER_CODE="$VER_CODE" VER_NAME="$VER_NAME"
+          '
 
       - name: Imzolangan Release APK yig'ish
         working-directory: android
