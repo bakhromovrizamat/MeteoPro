@@ -29,37 +29,23 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Kalitni ko'chirish, versiya va imzoni build.gradle ichiga toza yozish
+      - name: Kalit, versiya va imzoni sozlash
         run: |
           cp obhavo.jks android/app/obhavo.jks
-          export VER_CODE=$((10 + ${{ github.run_number }}))
-          export VER_NAME="1.0.${{ github.run_number }}"
-
+          VER_CODE=$((10 + ${{ github.run_number }}))
+          VER_NAME="1.0.${{ github.run_number }}"
+          sed -i "s/versionCode [0-9]*/versionCode $VER_CODE/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$VER_NAME\"/" android/app/build.gradle
           node -e '
           const fs = require("fs");
           const p = "android/app/build.gradle";
-          let g = fs.readFileSync(p, "utf8");
-          g = g.replace(/versionCode\s+\d+/, `versionCode ${process.env.VER_CODE}`);
-          g = g.replace(/versionName\s+"[^"]*"/, `versionName "${process.env.VER_NAME}"`);
-
-          const signing = `
-    signingConfigs {
-        release {
-            storeFile file("obhavo.jks")
-            storePassword "123456"
-            keyAlias "obhavo"
-            keyPassword "123456"
-        }
-    }
-`;
-          if (!g.includes("signingConfigs")) {
-            g = g.replace(/buildTypes\s*\{/, signing + "\n    buildTypes {");
+          let s = fs.readFileSync(p, "utf8");
+          const cfg = "signingConfigs {\n        release {\n            storeFile file(\"obhavo.jks\")\n            storePassword \"123456\"\n            keyAlias \"obhavo\"\n            keyPassword \"123456\"\n        }\n    }\n    buildTypes {";
+          if (s.indexOf("signingConfigs") === -1) {
+            s = s.replace("buildTypes {", cfg);
           }
-          g = g.replace(
-            /(buildTypes\s*\{[\s\S]*?release\s*\{)/,
-            "$1\n            signingConfig signingConfigs.release"
-          );
-          fs.writeFileSync(p, g, "utf8");
+          s = s.replace("release {\n", "release {\n            signingConfig signingConfigs.release\n");
+          fs.writeFileSync(p, s, "utf8");
           '
 
       - name: Imzolangan Release APK yig'ish
