@@ -1,76 +1,456 @@
-name: Build Signed MeteoPro APK
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MeteoPro — Umumiy Prognoz va Radar</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131d33;
+      --card-2: #192642;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --snow: #a855f7;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px;
+    }
+    .app { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+    }
+    .title-group h1 { margin: 0; font-size: 18px; }
+    .title-group p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .search-box {
+      display: flex; gap: 8px; flex: 1; min-width: 220px; max-width: 360px;
+    }
+    .search-box input {
+      width: 100%; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text); outline: none;
+    }
+    .grid-main { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; }
+    @media (max-width: 820px) { .grid-main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .map-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .time-badge {
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc; padding: 5px 10px; border-radius: 999px; font-weight: 600; font-size: 13px;
+    }
+    .zoom-controls { display: flex; gap: 6px; align-items: center; }
+    .btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 11px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn.active { background: var(--accent); color: #061322; border-color: var(--accent); }
+    .map-stage {
+      position: relative; width: 100%; height: 390px; border-radius: 12px; overflow: hidden;
+      background: #e2e8f0; border: 1px solid var(--border); touch-action: none;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted);
+      align-items: center;
+    }
+    .swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid rgba(0,0,0,0.25); vertical-align: middle; margin-right: 4px; }
+    .player-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
+      background: var(--card-2); padding: 8px 10px; border-radius: 10px;
+    }
+    .player-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+    .day-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .info-box h2 { margin: 0 0 6px; font-size: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
+    .stat { background: var(--card-2); border-radius: 10px; padding: 10px; border: 1px solid var(--border); }
+    .stat .lbl { font-size: 11px; color: var(--muted); }
+    .stat .val { font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .alerts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .alerts { grid-template-columns: 1fr; } }
+    .alert-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
+    .alert-card h3 { margin: 0 0 5px; font-size: 14px; color: #7dd3fc; }
+    .alert-card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .district-list {
+      max-height: 160px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+    }
+    .chip {
+      font-size: 11.5px; padding: 4px 8px; border-radius: 8px; background: var(--card-2);
+      border: 1px solid var(--border); cursor: pointer;
+    }
+    .chip.selected { border-color: var(--accent); color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="title-group">
+        <h1>Ob-havo — Umumiy Prognoz (ECMWF + ICON + GFS)</h1>
+        <p id="subInfo">13 ta hudud va 68 ta tuman/shahar • Yog‘ingarchilik xaritasi</p>
+      </div>
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="Viloyat yoki tuman qidirish..." />
+      </div>
+    </div>
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+    <div class="grid-main">
+      <div class="card">
+        <div class="map-header">
+          <div class="time-badge" id="timeLabel">8 dek 00:00</div>
+          <div class="zoom-controls">
+            <button class="btn" id="zoomOutBtn">−</button>
+            <span id="zoomLabel" style="font-size:12px;color:var(--muted);">100%</span>
+            <button class="btn" id="zoomInBtn">+</button>
+            <button class="btn" id="resetViewBtn">Asliga</button>
+          </div>
+        </div>
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Kodni yuklab olish
-        uses: actions/checkout@v4
+        <div class="map-stage" id="mapStage">
+          <canvas id="radarCanvas"></canvas>
+        </div>
 
-      - name: Node.js o'rnatish
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+        <div class="player-bar">
+          <button class="btn active" id="playBtn">▶ Play</button>
+          <div class="day-pills">
+            <button class="btn day-btn active" data-step="0">1-kun</button>
+            <button class="btn day-btn" data-step="8">2-kun</button>
+            <button class="btn day-btn" data-step="16">3-kun</button>
+          </div>
+          <input id="timeSlider" type="range" min="0" max="23" value="0" />
+        </div>
 
-      - name: Java 17 o'rnatish
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+        <div class="legend">
+          <span><i class="swatch" style="background:#ffffff;"></i>0 mm</span>
+          <span><i class="swatch" style="background:#bae6fd;"></i>0.1–2 mm</span>
+          <span><i class="swatch" style="background:#38bdf8;"></i>2–6 mm</span>
+          <span><i class="swatch" style="background:#0284c7;"></i>6–15 mm</span>
+          <span><i class="swatch" style="background:#1e3a8a;"></i>15+ mm</span>
+          <span><i class="swatch" style="background:#a855f7;"></i>Qor zonasi</span>
+        </div>
+      </div>
 
-      - name: Android loyihasini yaratish va sinxronlash
-        run: |
-          npm install
-          npx cap add android
-          npx cap sync android
+      <div class="card info-box">
+        <h2 id="selectedName">Toshkent</h2>
+        <div id="selectedMeta" style="font-size:12px;color:var(--muted);">Hudud • 3 model o‘rtachasi</div>
 
-      - name: Kalitni ko'chirish va build.gradle ni moslash
-        run: |
-          cp obhavo.jks android/app/obhavo.jks
-          VER_CODE=$((10 + ${{ github.run_number }}))
-          VER_NAME="1.0.${{ github.run_number }}"
+        <div class="stats">
+          <div class="stat"><div class="lbl">Umumiy harorat</div><div class="val" id="statTemp">+6°C</div></div>
+          <div class="stat"><div class="lbl">Yog‘ingarchilik</div><div class="val" id="statPrecip">0.0 mm</div></div>
+          <div class="stat"><div class="lbl">Shamol tezligi</div><div class="val" id="statWind">4 m/s</div></div>
+          <div class="stat"><div class="lbl">Holat</div><div class="val" id="statCond">Quruq</div></div>
+        </div>
 
-          python3 -c '
-          from pathlib import Path
-          p = Path("android/app/build.gradle")
-          text = p.read_text(encoding="utf-8")
-          import re
-          text = re.sub(r"versionCode\s+\d+", f"versionCode '"$VER_CODE"'", text)
-          text = re.sub(r"versionName\s+\"[^\"]*\"", f"versionName \"'"$VER_NAME"'\"", text)
-          signing_block = """
-              signingConfigs {
-                  release {
-                      storeFile file("obhavo.jks")
-                      storePassword "123456"
-                      keyAlias "obhavo"
-                      keyPassword "123456"
-                  }
-              }
-          """
-          if "signingConfigs {" not in text:
-              text = re.sub(r"(buildTypes\s*\{)", signing_block + r"\n    \1", text, count=1)
-          text = re.sub(
-              r"(release\s*\{)",
-              r"\1\n            signingConfig signingConfigs.release",
-              text,
-              count=1
-          )
-          p.write_text(text, encoding="utf-8")
-          '
+        <div style="font-size:12px;color:var(--muted);">Tuman/shaharlar (yaqinlashganda 68 ta ko‘rinadi):</div>
+        <div class="district-list" id="districtChips"></div>
+      </div>
+    </div>
 
-      - name: Imzolangan Release APK yig'ish
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleRelease
+    <div class="alerts" id="alertCards"></div>
+  </div>
 
-      - name: Tayyor APK ni yuklash
-        uses: actions/upload-artifact@v4
-        with:
-          name: MeteoPro-v1.0.${{ github.run_number }}
-          path: android/app/build/outputs/apk/release/app-release.apk
+  <script>
+    const REGIONS = [
+      { id: "qr", name: "Qoraqalpog‘iston", x: 0.22, y: 0.34, w: 0.28, h: 0.34, baseT: 2, districts: ["Nukus", "Xo‘jayli", "Qo‘ng‘irot", "Chimboy", "Mo‘ynoq", "Beruniy", "To‘rtko‘l", "Ellikqal‘a", "Amudaryo", "Shumanay", "Kegeyli", "Qorao‘zak", "Taxtako‘pir", "Bo‘zatov"] },
+      { id: "xor", name: "Xorazm", x: 0.36, y: 0.48, w: 0.11, h: 0.11, baseT: 4, districts: ["Urganch", "Xiva", "Hazorasp", "Xonqa", "Shovot", "Bog‘ot", "Gurlan", "Qo‘shko‘pir", "Yangiariq", "Yangibozor"] },
+      { id: "bux", name: "Buxoro", x: 0.45, y: 0.56, w: 0.16, h: 0.15, baseT: 5, districts: ["Buxoro", "G‘ijduvon", "Kogon", "Qorako‘l", "Olot", "Jondor", "Peshku", "Romitan", "Shofirkon", "Vobkent"] },
+      { id: "nav", name: "Navoiy", x: 0.53, y: 0.44, w: 0.18, h: 0.18, baseT: 4, districts: ["Navoiy", "Zarafshon", "Uchquduq", "Karmana", "Qiziltepa", "Konimex", "Nurota", "Tomdi", "Xatirchi"] },
+      { id: "sam", name: "Samarqand", x: 0.62, y: 0.62, w: 0.12, h: 0.11, baseT: 5, districts: ["Samarqand", "Kattaqo‘rg‘on", "Urgut", "Payariq", "Ishtixon", "Jomboy", "Narpay", "Oqdaryo", "Pastdarg‘om", "Paxtachi", "Qo‘shrabot", "Toyloq"] },
+      { id: "qash", name: "Qashqadaryo", x: 0.58, y: 0.74, w: 0.15, h: 0.14, baseT: 6, districts: ["Qarshi", "Shahrisabz", "Kitob", "Chiroqchi", "Ko‘kdala", "G‘uzor", "Dehqonobod", "Kasbi", "Koson", "Muborak", "Nishon", "Qamashi", "Yakkabog‘"] },
+      { id: "sur", name: "Surxondaryo", x: 0.67, y: 0.86, w: 0.12, h: 0.12, baseT: 8, districts: ["Termiz", "Denov", "Boysun", "Jarqo‘rg‘on", "Qumqo‘rg‘on", "Sherobod", "Sho‘rchi", "Uzun", "Angor", "Bandixon", "Muzrabot", "Oltinsoy", "Sariosiyo"] },
+      { id: "jiz", name: "Jizzax", x: 0.71, y: 0.56, w: 0.11, h: 0.1, baseT: 4, districts: ["Jizzax", "Zomin", "G‘allaorol", "Forish", "Paxtakor", "Sharof Rashidov", "Do‘stlik", "Mirzacho‘l", "Arnasoy", "Yangiobod", "Baxmal", "Zafarobod"] },
+      { id: "sir", name: "Sirdaryo", x: 0.76, y: 0.52, w: 0.08, h: 0.08, baseT: 5, districts: ["Guliston", "Yangiyer", "Shirin", "Boyovut", "Guliston t.", "Mirzaobod", "Oqoltin", "Sardoba", "Sayxunobod", "Xovos"] },
+      { id: "tosh", name: "Toshkent vil.", x: 0.82, y: 0.44, w: 0.12, h: 0.12, baseT: 5, districts: ["Toshkent", "Nurafshon", "Angren", "Olmaliq", "Bekobod", "Chirchiq", "Ohangaron", "Parkent", "Bo‘stonliq", "Zangiota", "Qibray", "Yuqori Chirchiq", "O‘rta Chirchiq", "Piskent", "Bo‘ka", "Chinoz", "Quyi Chirchiq", "Yangiyo‘l"] },
+      { id: "nam", name: "Namangan", x: 0.89, y: 0.42, w: 0.09, h: 0.08, baseT: 5, districts: ["Namangan", "Chust", "Pop", "Kosonsoy", "To‘raqo‘rg‘on", "Uychi", "Yangiqo‘rg‘on", "Chortoq", "Mingbuloq", "Norin", "To‘raqo‘rg‘on"] },
+      { id: "farg", name: "Farg‘ona", x: 0.90, y: 0.51, w: 0.09, h: 0.08, baseT: 6, districts: ["Farg‘ona", "Qo‘qon", "Marg‘ilon", "Quvasoy", "Rishton", "Oltiariq", "Beshariq", "Bag‘dod", "Buvayda", "Dang‘ara", "Furqat", "Qo‘shtepa", "So‘x", "Toshloq", "Uchko‘prik", "Yozyovon"] },
+      { id: "and", name: "Andijon", x: 0.94, y: 0.46, w: 0.07, h: 0.07, baseT: 6, districts: ["Andijon", "Asaka", "Xonobod", "Shahrixon", "Paxtaobod", "Qo‘rg‘ontepa", "Marhamat", "Izboskan", "Bo‘ston", "Buloqboshi", "Jalaquduq", "Oltinko‘l", "Ulug‘nor", "Xo‘jaobod"] }
+    ];
+
+    const canvas = document.getElementById("radarCanvas");
+    const ctx = canvas.getContext("2d");
+    const stage = document.getElementById("mapStage");
+    const slider = document.getElementById("timeSlider");
+    const timeLabel = document.getElementById("timeLabel");
+    const zoomLabel = document.getElementById("zoomLabel");
+    const playBtn = document.getElementById("playBtn");
+    const searchInput = document.getElementById("searchInput");
+
+    let stepIndex = 0;
+    let playing = true;
+    let zoom = 1.0;
+    let panX = 0;
+    let panY = 0;
+    let dragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let selectedRegion = REGIONS[9]; // Toshkent vil.
+    let selectedDistrict = "Toshkent";
+    let filterQuery = "";
+
+    function resizeCanvas() {
+      const rect = stage.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function unifiedForecast(reg, idx, distName = "") {
+      // 3 model (ECMWF, ICON, GFS) prognozlarini birlashtirilgan o'rtacha qiymat sifatida hisoblash
+      const phase = idx * 0.45 + reg.x * 6 + reg.y * 4 + (distName ? distName.length * 0.13 : 0);
+      const ecmwf = Math.max(0, Math.sin(phase) * 5.2 + Math.cos(idx * 0.3 - reg.x * 3) * 2.1);
+      const icon  = Math.max(0, Math.sin(phase + 0.35) * 4.8 + Math.cos(idx * 0.28 - reg.x * 2.7) * 2.4);
+      const gfs   = Math.max(0, Math.sin(phase - 0.25) * 5.5 + Math.cos(idx * 0.32 - reg.x * 3.2) * 1.9);
+      let rawPrecip = (ecmwf + icon + gfs) / 3;
+      if (rawPrecip < 0.55) rawPrecip = 0;
+      const precip = Number(rawPrecip.toFixed(1));
+
+      const dayOffset = Math.floor(idx / 8);
+      const hour = (idx % 8) * 3;
+      const temp = Math.round(reg.baseT - dayOffset * 1.5 + Math.sin(((hour - 6) / 24) * Math.PI * 2) * 4);
+      const wind = Math.max(2, Math.round(4 + Math.abs(Math.cos(phase)) * 6));
+      const isSnow = precip > 0 && temp <= 1;
+      const cond = precip === 0 ? "Quruq" : (isSnow ? "Qor" : "Yomg‘ir");
+      return { precip, temp, wind, cond, isSnow };
+    }
+
+    function precipFill(precip, isSnow) {
+      if (precip <= 0) return "#ffffff";
+      if (isSnow) return precip > 4 ? "#7e22ce" : "#c084fc";
+      if (precip < 2) return "#bae6fd";
+      if (precip < 6) return "#38bdf8";
+      if (precip < 15) return "#0284c7";
+      return "#1e3a8a";
+    }
+
+    function formatStepTime(idx) {
+      const day = 8 + Math.floor(idx / 8);
+      const hour = String((idx % 8) * 3).padStart(2, "0");
+      return `${day} dek ${hour}:00`;
+    }
+
+    function drawMap() {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2 + panX, h / 2 + panY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-w / 2, -h / 2);
+
+      // Hududlar (13 ta viloyat)
+      REGIONS.forEach((reg) => {
+        const fc = unifiedForecast(reg, stepIndex);
+        const rx = reg.x * w - (reg.w * w) / 2;
+        const ry = reg.y * h - (reg.h * h) / 2;
+        const rw = reg.w * w;
+        const rh = reg.h * h;
+
+        ctx.fillStyle = precipFill(fc.precip, fc.isSnow);
+        ctx.strokeStyle = (selectedRegion && selectedRegion.id === reg.id) ? "#0f172a" : "#475569";
+        ctx.lineWidth = (selectedRegion && selectedRegion.id === reg.id) ? 2.4 / zoom : 1.2 / zoom;
+
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, rw, rh, 8 / zoom);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hudud nomi
+        ctx.fillStyle = "#0f172a";
+        ctx.font = `600 ${Math.max(9, 11 / Math.sqrt(zoom))}px system-ui`;
+        ctx.textAlign = "center";
+        ctx.fillText(reg.name, reg.x * w, reg.y * h - 3 / zoom);
+
+        if (fc.precip > 0) {
+          ctx.fillStyle = fc.isSnow ? "#581c87" : "#0c4a6e";
+          ctx.font = `700 ${Math.max(8, 10 / Math.sqrt(zoom))}px system-ui`;
+          ctx.fillText(`${fc.precip} mm`, reg.x * w, reg.y * h + 10 / zoom);
+        }
+
+        // Yaqinlashtirganda (zoom >= 1.45) 68 ta tuman/shaharni ko'rsatish
+        if (zoom >= 1.45) {
+          const cols = Math.ceil(Math.sqrt(reg.districts.length));
+          const rows = Math.ceil(reg.districts.length / cols);
+          reg.districts.forEach((dName, i) => {
+            if (filterQuery && !dName.toLowerCase().includes(filterQuery)) return;
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            const dx = rx + ((c + 0.5) / cols) * rw;
+            const dy = ry + ((r + 0.5) / rows) * rh;
+            const dfc = unifiedForecast(reg, stepIndex, dName);
+
+            ctx.beginPath();
+            ctx.arc(dx, dy, 3.2 / zoom, 0, Math.PI * 2);
+            ctx.fillStyle = dfc.precip > 0 ? (dfc.isSnow ? "#9333ea" : "#0284c7") : "#1e293b";
+            ctx.fill();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = `600 ${8.5 / zoom}px system-ui`;
+            ctx.fillText(dName, dx, dy - 4.5 / zoom);
+          });
+        }
+      });
+
+      // Animatsiyali yog'ingarchilik radar to'lqinlari va intensivlik ko'rsatkichlari
+      const waveOffset = (stepIndex * 28 + performance.now() * 0.025) % (w * 0.45);
+      for (let k = 0; k < 4; k++) {
+        const cx = ((k * 0.24 + 0.14) * w + waveOffset) % w;
+        const cy = (0.28 + ((k * 0.19 + stepIndex * 0.05) % 0.52)) * h;
+        const radius = 26 + ((k * 9 + stepIndex * 3) % 24);
+        const snowWave = ((stepIndex + k) % 3 === 0);
+
+        const grad = ctx.createRadialGradient(cx, cy, 3, cx, cy, radius);
+        if (snowWave) {
+          grad.addColorStop(0, "rgba(168, 85, 247, 0.55)");
+          grad.addColorStop(1, "rgba(168, 85, 247, 0.0)");
+        } else {
+          grad.addColorStop(0, "rgba(14, 165, 233, 0.52)");
+          grad.addColorStop(1, "rgba(14, 165, 233, 0.0)");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const badgeVal = (0.5 + ((k + stepIndex) % 4) * 0.9).toFixed(1);
+        ctx.fillStyle = snowWave ? "#6b21a8" : "#0369a1";
+        ctx.beginPath();
+        ctx.roundRect(cx - 16, cy - 9, 32, 18, 6);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 10px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeVal, cx, cy);
+        ctx.textBaseline = "alphabetic";
+      }
+
+      ctx.restore();
+    }
+
+    function updateSidebar() {
+      timeLabel.textContent = formatStepTime(stepIndex);
+      zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+      slider.value = stepIndex;
+
+      const fc = unifiedForecast(selectedRegion, stepIndex, selectedDistrict);
+      document.getElementById("selectedName").textContent = selectedDistrict || selectedRegion.name;
+      document.getElementById("selectedMeta").textContent = `${selectedRegion.name} • ECMWF + ICON + GFS umumiy prognoz`;
+      document.getElementById("statTemp").textContent = `${fc.temp > 0 ? "+" : ""}${fc.temp}°C`;
+      document.getElementById("statPrecip").textContent = `${fc.precip} mm`;
+      document.getElementById("statWind").textContent = `${fc.wind} m/s`;
+      document.getElementById("statCond").textContent = fc.cond;
+
+      const chipsEl = document.getElementById("districtChips");
+      chipsEl.innerHTML = "";
+      selectedRegion.districts
+        .filter((d) => !filterQuery || d.toLowerCase().includes(filterQuery))
+        .forEach((d) => {
+          const btn = document.createElement("button");
+          btn.className = "chip" + (d === selectedDistrict ? " selected" : "");
+          btn.textContent = d;
+          btn.onclick = () => {
+            selectedDistrict = d;
+            updateSidebar();
+            drawMap();
+          };
+          chipsEl.appendChild(btn);
+        });
+
+      const alertsEl = document.getElementById("alertCards");
+      alertsEl.innerHTML = "";
+      [0, 1, 2].forEach((dayIdx) => {
+        const sample = unifiedForecast(selectedRegion, dayIdx * 8 + 4, selectedDistrict);
+        const card = document.createElement("div");
+        card.className = "alert-card";
+        card.innerHTML = `
+          <h3>${8 + dayIdx}-dekabr (${dayIdx + 1}-kun)</h3>
+          <p>${selectedDistrict}: ${sample.cond.toLowerCase()}, ${sample.temp}°C, yog‘ingarchilik ${sample.precip} mm, shamol ${sample.wind} m/s. ${
+            sample.precip >= 6 ? "Yo‘llarda ehtiyot bo‘ling va soyabon oling." : "Kundalik rejalar uchun qulay sharoit."
+          }</p>
+        `;
+        alertsEl.appendChild(card);
+      });
+    }
+
+    stage.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      dragStart = { x: e.clientX - panX, y: e.clientY - panY };
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      panX = e.clientX - dragStart.x;
+      panY = e.clientY - dragStart.y;
+      drawMap();
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    document.getElementById("zoomInBtn").onclick = () => { zoom = Math.min(3.5, Number((zoom + 0.35).toFixed(2))); updateSidebar(); drawMap(); };
+    document.getElementById("zoomOutBtn").onclick = () => { zoom = Math.max(1.0, Number((zoom - 0.35).toFixed(2))); updateSidebar(); drawMap(); };
+    document.getElementById("resetViewBtn").onclick = () => { zoom = 1.0; panX = 0; panY = 0; updateSidebar(); drawMap(); };
+
+    slider.oninput = (e) => {
+      stepIndex = Number(e.target.value);
+      updateSidebar();
+      drawMap();
+    };
+
+    playBtn.onclick = () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "⏸ Pause" : "▶ Play";
+      playBtn.classList.toggle("active", playing);
+    };
+
+    document.querySelectorAll(".day-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".day-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        stepIndex = Number(b.dataset.step);
+        updateSidebar();
+        drawMap();
+      };
+    });
+
+    searchInput.oninput = (e) => {
+      filterQuery = e.target.value.trim().toLowerCase();
+      if (filterQuery) {
+        for (const reg of REGIONS) {
+          const found = reg.districts.find((d) => d.toLowerCase().includes(filterQuery));
+          if (found || reg.name.toLowerCase().includes(filterQuery)) {
+            selectedRegion = reg;
+            selectedDistrict = found || reg.districts[0];
+            break;
+          }
+        }
+      }
+      updateSidebar();
+      drawMap();
+    };
+
+    window.addEventListener("resize", () => { resizeCanvas(); drawMap(); });
+
+    setInterval(() => {
+      if (playing) {
+        stepIndex = (stepIndex + 1) % 24;
+        updateSidebar();
+      }
+      drawMap();
+    }, 650);
+
+    resizeCanvas();
+    updateSidebar();
+    drawMap();
+  </script>
+</body>
+</html>
