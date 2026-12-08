@@ -1,134 +1,76 @@
-name: Build Android APK
+name: Build Signed MeteoPro APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Loyihani yuklash
+      - name: Kodni yuklab olish
         uses: actions/checkout@v4
 
-      - name: Node.js o‘rnatish
+      - name: Node.js o'rnatish
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
-      - name: Java 17 o‘rnatish
+      - name: Java 17 o'rnatish
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
           distribution: 'temurin'
+          java-version: '17'
 
-      - name: Kutubxonalarni o‘rnatish
+      - name: Android loyihasini yaratish va sinxronlash
         run: |
           npm install
-          npm install -D @capacitor/assets
+          npx cap add android
+          npx cap sync android
 
-      - name: Android loyiha yaratish
-        run: npx cap add android
-
-      - name: Maxsus ikonka va splash yaratish
+      - name: Kalitni ko'chirish va build.gradle ni moslash
         run: |
-          sudo apt-get update && sudo apt-get install -y python3-pil
-          mkdir -p assets
-          python3 - << 'EOF'
-          import os
-          from PIL import Image, ImageDraw
+          cp obhavo.jks android/app/obhavo.jks
+          VER_CODE=$((10 + ${{ github.run_number }}))
+          VER_NAME="1.0.${{ github.run_number }}"
 
-          def make_gradient(size):
-              strip = Image.new("RGBA", (1, size))
-              for y in range(size):
-                  t = y / max(1, size - 1)
-                  r = int(14 + (37 - 14) * t)
-                  g = int(165 + (99 - 165) * t)
-                  b = int(233 + (235 - 233) * t)
-                  strip.putpixel((0, y), (r, g, b, 255))
-              return strip.resize((size, size))
+          python3 -c '
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          text = p.read_text(encoding="utf-8")
+          import re
+          text = re.sub(r"versionCode\s+\d+", f"versionCode '"$VER_CODE"'", text)
+          text = re.sub(r"versionName\s+\"[^\"]*\"", f"versionName \"'"$VER_NAME"'\"", text)
+          signing_block = """
+              signingConfigs {
+                  release {
+                      storeFile file("obhavo.jks")
+                      storePassword "123456"
+                      keyAlias "obhavo"
+                      keyPassword "123456"
+                  }
+              }
+          """
+          if "signingConfigs {" not in text:
+              text = re.sub(r"(buildTypes\s*\{)", signing_block + r"\n    \1", text, count=1)
+          text = re.sub(
+              r"(release\s*\{)",
+              r"\1\n            signingConfig signingConfigs.release",
+              text,
+              count=1
+          )
+          p.write_text(text, encoding="utf-8")
+          '
 
-          def draw_logo(canvas, cx, cy, scale):
-              draw = ImageDraw.Draw(canvas)
-              sun_r = int(135 * scale)
-              sx, sy = cx + int(105 * scale), cy - int(75 * scale)
-              draw.ellipse([sx - sun_r, sy - sun_r, sx + sun_r, sy + sun_r], fill=(251, 191, 36, 255))
-              c_col = (255, 255, 255, 255)
-              r1 = int(115 * scale)
-              r2 = int(145 * scale)
-              r3 = int(98 * scale)
-              draw.ellipse([cx - int(195*scale) - r1, cy + int(35*scale) - r1, cx - int(195*scale) + r1, cy + int(35*scale) + r1], fill=c_col)
-              draw.ellipse([cx - int(30*scale) - r2, cy - int(20*scale) - r2, cx - int(30*scale) + r2, cy - int(20*scale) + r2], fill=c_col)
-              draw.ellipse([cx + int(145*scale) - r3, cy + int(52*scale) - r3, cx + int(145*scale) + r3, cy + int(52*scale) + r3], fill=c_col)
-              draw.rectangle([cx - int(195*scale), cy + int(20*scale), cx + int(145*scale), cy + int(150*scale)], fill=c_col)
-
-          bg_1024 = make_gradient(1024)
-          bg_1024.save("assets/icon-background.png")
-
-          fg_1024 = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-          draw_logo(fg_1024, 512, 520, 0.72)
-          fg_1024.save("assets/icon-foreground.png")
-
-          only_1024 = make_gradient(1024)
-          draw_logo(only_1024, 512, 520, 1.0)
-          only_1024.save("assets/icon-only.png")
-
-          splash = Image.new("RGBA", (2732, 2732), (244, 247, 251, 255))
-          draw_logo(splash, 1366, 1366, 1.35)
-          splash.save("assets/splash.png")
-          splash.save("assets/splash-dark.png")
-          EOF
-
-          npx capacitor-assets generate --android
-
-          python3 - << 'EOF'
-          import os
-          from PIL import Image
-
-          res = "android/app/src/main/res"
-          only = Image.open("assets/icon-only.png")
-          fg = Image.open("assets/icon-foreground.png")
-          bg = Image.open("assets/icon-background.png")
-
-          densities = {
-              "mipmap-mdpi": (48, 108),
-              "mipmap-hdpi": (72, 162),
-              "mipmap-xhdpi": (96, 216),
-              "mipmap-xxhdpi": (144, 324),
-              "mipmap-xxxhdpi": (192, 432),
-          }
-
-          for folder, (ic_sz, ad_sz) in densities.items():
-              d = os.path.join(res, folder)
-              os.makedirs(d, exist_ok=True)
-              only.resize((ic_sz, ic_sz), Image.LANCZOS).save(os.path.join(d, "ic_launcher.png"))
-              only.resize((ic_sz, ic_sz), Image.LANCZOS).save(os.path.join(d, "ic_launcher_round.png"))
-              fg.resize((ad_sz, ad_sz), Image.LANCZOS).save(os.path.join(d, "ic_launcher_foreground.png"))
-              bg.resize((ad_sz, ad_sz), Image.LANCZOS).save(os.path.join(d, "ic_launcher_background.png"))
-
-          anydpi = os.path.join(res, "mipmap-anydpi-v26")
-          os.makedirs(anydpi, exist_ok=True)
-          xml = '''<?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@mipmap/ic_launcher_background"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          '''
-          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
-              with open(os.path.join(anydpi, name), "w") as f:
-                  f.write(xml)
-          EOF
-
-      - name: APK kompilyatsiya qilish
+      - name: Imzolangan Release APK yig'ish
+        working-directory: android
         run: |
-          cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Tayyor APK ni saqlash
+      - name: Tayyor APK ni yuklash
         uses: actions/upload-artifact@v4
         with:
-          name: MeteoPro-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-
+          name: MeteoPro-v1.0.${{ github.run_number }}
+          path: android/app/build/outputs/apk/release/app-release.apk
