@@ -39,39 +39,86 @@ jobs:
           import os
           from PIL import Image, ImageDraw
 
-          def draw_logo(canvas, cx, cy, scale):
-              draw = ImageDraw.Draw(canvas)
-              sun_r = int(145 * scale)
-              sx, sy = cx + int(115 * scale), cy - int(85 * scale)
-              draw.ellipse([sx - sun_r, sy - sun_r, sx + sun_r, sy + sun_r], fill=(251, 191, 36, 255))
-              c_col = (255, 255, 255, 255)
-              r1 = int(125 * scale)
-              r2 = int(155 * scale)
-              r3 = int(105 * scale)
-              draw.ellipse([cx - int(210*scale) - r1, cy + int(35*scale) - r1, cx - int(210*scale) + r1, cy + int(35*scale) + r1], fill=c_col)
-              draw.ellipse([cx - int(35*scale) - r2, cy - int(25*scale) - r2, cx - int(35*scale) + r2, cy - int(25*scale) + r2], fill=c_col)
-              draw.ellipse([cx + int(155*scale) - r3, cy + int(55*scale) - r3, cx + int(155*scale) + r3, cy + int(55*scale) + r3], fill=c_col)
-              draw.rectangle([cx - int(210*scale), cy + int(20*scale), cx + int(155*scale), cy + int(160*scale)], fill=c_col)
-
-          if not os.path.exists("assets/icon-only.png"):
-              img = Image.new("RGBA", (1024, 1024))
-              px = img.load()
-              for y in range(1024):
-                  t = y / 1023.0
+          def make_gradient(size):
+              strip = Image.new("RGBA", (1, size))
+              for y in range(size):
+                  t = y / max(1, size - 1)
                   r = int(14 + (37 - 14) * t)
                   g = int(165 + (99 - 165) * t)
                   b = int(233 + (235 - 233) * t)
-                  for x in range(1024):
-                      px[x, y] = (r, g, b, 255)
-              draw_logo(img, 512, 520, 1.0)
-              img.save("assets/icon-only.png")
+                  strip.putpixel((0, y), (r, g, b, 255))
+              return strip.resize((size, size))
 
-          if not os.path.exists("assets/splash.png"):
-              splash = Image.new("RGBA", (2732, 2732), (244, 247, 251, 255))
-              draw_logo(splash, 1366, 1366, 1.35)
-              splash.save("assets/splash.png")
+          def draw_logo(canvas, cx, cy, scale):
+              draw = ImageDraw.Draw(canvas)
+              sun_r = int(135 * scale)
+              sx, sy = cx + int(105 * scale), cy - int(75 * scale)
+              draw.ellipse([sx - sun_r, sy - sun_r, sx + sun_r, sy + sun_r], fill=(251, 191, 36, 255))
+              c_col = (255, 255, 255, 255)
+              r1 = int(115 * scale)
+              r2 = int(145 * scale)
+              r3 = int(98 * scale)
+              draw.ellipse([cx - int(195*scale) - r1, cy + int(35*scale) - r1, cx - int(195*scale) + r1, cy + int(35*scale) + r1], fill=c_col)
+              draw.ellipse([cx - int(30*scale) - r2, cy - int(20*scale) - r2, cx - int(30*scale) + r2, cy - int(20*scale) + r2], fill=c_col)
+              draw.ellipse([cx + int(145*scale) - r3, cy + int(52*scale) - r3, cx + int(145*scale) + r3, cy + int(52*scale) + r3], fill=c_col)
+              draw.rectangle([cx - int(195*scale), cy + int(20*scale), cx + int(145*scale), cy + int(150*scale)], fill=c_col)
+
+          bg_1024 = make_gradient(1024)
+          bg_1024.save("assets/icon-background.png")
+
+          fg_1024 = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+          draw_logo(fg_1024, 512, 520, 0.72)
+          fg_1024.save("assets/icon-foreground.png")
+
+          only_1024 = make_gradient(1024)
+          draw_logo(only_1024, 512, 520, 1.0)
+          only_1024.save("assets/icon-only.png")
+
+          splash = Image.new("RGBA", (2732, 2732), (244, 247, 251, 255))
+          draw_logo(splash, 1366, 1366, 1.35)
+          splash.save("assets/splash.png")
+          splash.save("assets/splash-dark.png")
           EOF
+
           npx capacitor-assets generate --android
+
+          python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          res = "android/app/src/main/res"
+          only = Image.open("assets/icon-only.png")
+          fg = Image.open("assets/icon-foreground.png")
+          bg = Image.open("assets/icon-background.png")
+
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          for folder, (ic_sz, ad_sz) in densities.items():
+              d = os.path.join(res, folder)
+              os.makedirs(d, exist_ok=True)
+              only.resize((ic_sz, ic_sz), Image.LANCZOS).save(os.path.join(d, "ic_launcher.png"))
+              only.resize((ic_sz, ic_sz), Image.LANCZOS).save(os.path.join(d, "ic_launcher_round.png"))
+              fg.resize((ad_sz, ad_sz), Image.LANCZOS).save(os.path.join(d, "ic_launcher_foreground.png"))
+              bg.resize((ad_sz, ad_sz), Image.LANCZOS).save(os.path.join(d, "ic_launcher_background.png"))
+
+          anydpi = os.path.join(res, "mipmap-anydpi-v26")
+          os.makedirs(anydpi, exist_ok=True)
+          xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@mipmap/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(os.path.join(anydpi, name), "w") as f:
+                  f.write(xml)
+          EOF
 
       - name: APK kompilyatsiya qilish
         run: |
@@ -84,3 +131,4 @@ jobs:
         with:
           name: MeteoPro-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
