@@ -1,0 +1,1542 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeteoPro — Multi-Model Ob-havo Prognozi (ECMWF, ICON, GFS)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet.js CSS (O'rta Osiyo xaritasi uchun) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Leaflet.js & Chart.js -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            transition: background 1.2s ease;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Dinamik atmosfera fonlari */
+        .bg-clear-day {
+            background: radial-gradient(circle at 15% 15%, #0284c7 0%, #0369a1 35%, #0f172a 100%);
+        }
+        .bg-cloudy {
+            background: radial-gradient(circle at 20% 10%, #475569 0%, #1e293b 50%, #090d16 100%);
+        }
+        .bg-rainy {
+            background: radial-gradient(circle at 15% 15%, #1d4ed8 0%, #1e1b4b 45%, #090d16 100%);
+        }
+        .bg-snowy {
+            background: radial-gradient(circle at 20% 10%, #38bdf8 0%, #1e293b 50%, #0f172a 100%);
+        }
+        .bg-night {
+            background: radial-gradient(circle at 80% 10%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+        }
+
+        /* Glassmorphism effektlari */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 10px 35px -5px rgba(0, 0, 0, 0.35);
+        }
+
+        .glass-card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-hover:hover {
+            background: rgba(30, 41, 59, 0.68);
+            border-color: rgba(255, 255, 255, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.55);
+        }
+
+        /* Animatsiyalar */
+        @keyframes pulseSlow {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.06); }
+        }
+        .ambient-orb {
+            animation: pulseSlow 8s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        /* Leaflet Dark Map & Custom Popups */
+        #ca-precip-map {
+            height: 430px;
+            width: 100%;
+            border-radius: 1.25rem;
+            z-index: 1;
+            background: #0b1120;
+        }
+        @media (min-width: 768px) {
+            #ca-precip-map {
+                height: 510px;
+            }
+        }
+        .leaflet-container {
+            font-family: 'Inter', sans-serif !important;
+            background: #0b1120 !important;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: rgba(15, 23, 42, 0.94) !important;
+            backdrop-filter: blur(14px);
+            color: #f8fafc !important;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 1rem !important;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
+        }
+        .leaflet-popup-close-button {
+            color: #94a3b8 !important;
+            top: 8px !important;
+            right: 10px !important;
+        }
+        .precip-radar-blur {
+            filter: blur(14px);
+            pointer-events: none;
+        }
+        .country-label-tooltip {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: rgba(226, 232, 240, 0.65) !important;
+            font-weight: 700 !important;
+            font-size: 11px !important;
+            letter-spacing: 0.08em !important;
+            text-transform: uppercase !important;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9) !important;
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+<body class="bg-clear-day antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Orqa fondagi yumshoq nurli sharlar -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div id="orb-1" class="ambient-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-sky-500/20 blur-3xl"></div>
+        <div id="orb-2" class="ambient-orb absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl" style="animation-delay: 2s;"></div>
+        <div id="orb-3" class="ambient-orb absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- Asosiy konteyner -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+
+        <!-- Yuqori Header va Qidiruv paneli -->
+        <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/30 border border-white/20">
+                        <i data-lucide="cloud-sun-rain" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">MeteoPro</h1>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">3-Model AI</span>
+                        </div>
+                        <p class="text-xs text-slate-300">ECMWF • ICON • GFS professional prognoz tizimi</p>
+                    </div>
+                </div>
+
+                <!-- Yangilash tugmasi (mobil uchun) -->
+                <button onclick="refreshWeather()" id="refresh-btn-mobile" class="lg:hidden p-2.5 rounded-xl glass-pill hover:bg-white/15 active:scale-95 transition" title="Yangilash">
+                    <i data-lucide="refresh-cw" class="w-5 h-5 text-sky-300"></i>
+                </button>
+            </div>
+
+            <!-- Shahar qidirish inputi -->
+            <div class="flex items-center gap-2.5 w-full lg:w-auto">
+                <div class="relative flex-1 lg:w-80">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                        type="text"
+                        id="city-search-input"
+                        placeholder="Shahar yoki tumanni qidiring (masalan: Chiroqchi)..."
+                        autocomplete="off"
+                        class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-900/65 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/25 transition"
+                    />
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Qidiruv natijalari ro'yxati -->
+                    <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-2 rounded-2xl glass-card border border-white/20 overflow-hidden z-50 shadow-2xl max-h-72 overflow-y-auto"></div>
+                </div>
+
+                <button onclick="refreshWeather()" id="refresh-btn-desktop" class="hidden lg:flex items-center gap-2 px-4 py-2.5 rounded-xl glass-pill hover:bg-white/15 active:scale-95 transition text-sm font-medium text-slate-200">
+                    <i data-lucide="refresh-cw" id="refresh-icon" class="w-4 h-4 text-sky-300"></i>
+                    <span>Yangilash</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Tezkor O'zbekiston shaharlari paneli -->
+        <div class="mb-6">
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="quick-cities-container">
+                <!-- JS orqali to'ldiriladi -->
+            </div>
+        </div>
+
+        <!-- Oflayn / Demo holat xabarnomasi (agar API ishlamasa) -->
+        <div id="status-banner" class="hidden mb-5 px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs sm:text-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="wifi-off" class="w-4 h-4 shrink-0 text-amber-400"></i>
+                <span id="status-banner-text">Internet aloqasi sustligi sababli zaxira sinoptik ma’lumotlar ko‘rsatilmoqda.</span>
+            </div>
+            <button onclick="refreshWeather()" class="px-3 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-xs font-semibold shrink-0 transition">Qayta urinish</button>
+        </div>
+
+        <!-- Model tanlash paneli (ECMWF, ICON, GFS, Taqqoslash) -->
+        <section class="glass-card rounded-2xl p-2 mb-6">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="model-tabs">
+                <button onclick="selectModel('ecmwf')" data-model="ecmwf" class="model-tab flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-500 text-white shadow-lg shadow-sky-500/25">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                    <span>ECMWF (Yevropa)</span>
+                </button>
+                <button onclick="selectModel('icon')" data-model="icon" class="model-tab flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:bg-white/10">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span>ICON (Germaniya)</span>
+                </button>
+                <button onclick="selectModel('gfs')" data-model="gfs" class="model-tab flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:bg-white/10">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span>GFS (AQSH)</span>
+                </button>
+                <button onclick="selectModel('compare')" data-model="compare" class="model-tab flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:bg-white/10">
+                    <i data-lucide="layers" class="w-4 h-4 text-purple-300"></i>
+                    <span>Taqqoslash (3 Model)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Yuklanish skeleti (Loading State) -->
+        <div id="loading-overlay" class="py-16 flex flex-col items-center justify-center text-center">
+            <div class="w-12 h-12 rounded-2xl border-4 border-sky-400/30 border-t-sky-400 animate-spin mb-4"></div>
+            <p class="text-base font-semibold text-white">Meteorologik modellar yuklanmoqda...</p>
+            <p class="text-xs text-slate-400 mt-1">ECMWF, ICON va GFS serverlaridan ma’lumot olinmoqda</p>
+        </div>
+
+        <!-- Asosiy kontent (ma'lumot yuklangach ko'rinadi) -->
+        <main id="dashboard-content" class="hidden space-y-6">
+
+            <!-- Yuqori qism: Joriy ob-havo Hero + Modellar konsensusi va bugungi tafsilotlar -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Joriy ob-havo Hero Card (7 ustun) -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-sky-300 text-xs sm:text-sm font-medium mb-1">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                <span id="hero-region">Qashqadaryo viloyati, O‘zbekiston</span>
+                            </div>
+                            <h2 id="hero-city" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Ko‘kdala / Qarshi</h2>
+                            <p id="hero-date" class="text-xs sm:text-sm text-slate-300 mt-1">Yuklanmoqda...</p>
+                        </div>
+
+                        <!-- Modellar konsensusi (Agreement Badge) -->
+                        <div class="glass-pill rounded-2xl px-3.5 py-2.5 text-right">
+                            <div class="flex items-center justify-end gap-1.5 text-[11px] uppercase tracking-wider text-slate-300 font-semibold">
+                                <i data-lucide="check-circle-2" id="consensus-icon" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>Modellar konsensusi</span>
+                            </div>
+                            <div class="flex items-baseline justify-end gap-1.5 mt-0.5">
+                                <span id="consensus-percent" class="text-xl font-extrabold text-emerald-400">92%</span>
+                                <span id="consensus-label" class="text-xs text-slate-300">Yuqori aniqlik</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Harorat va holat -->
+                    <div class="my-6 sm:my-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                        <div class="flex items-center gap-5">
+                            <div id="hero-weather-icon" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/10 border border-white/15 flex items-center justify-center shadow-inner">
+                                <!-- SVG ikona -->
+                            </div>
+                            <div>
+                                <div class="flex items-start">
+                                    <span id="hero-temp" class="text-6xl sm:text-7xl font-extrabold tracking-tighter text-white">--</span>
+                                    <span class="text-2xl sm:text-3xl font-bold text-sky-300 mt-2">°C</span>
+                                </div>
+                                <p id="hero-desc" class="text-base sm:text-lg font-medium text-slate-200 mt-1">--</p>
+                            </div>
+                        </div>
+
+                        <!-- 3 ta modelning bugungi max/min qisqa taqqoslovi -->
+                        <div class="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:min-w-[185px]">
+                            <div class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-sky-300">ECMWF</span>
+                                <span id="mini-ecmwf" class="text-xs sm:text-sm font-bold text-white">--° / --°</span>
+                            </div>
+                            <div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-emerald-300">ICON</span>
+                                <span id="mini-icon" class="text-xs sm:text-sm font-bold text-white">--° / --°</span>
+                            </div>
+                            <div class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-amber-300">GFS</span>
+                                <span id="mini-gfs" class="text-xs sm:text-sm font-bold text-white">--° / --°</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Qo'shimcha ko'rsatkichlar (4 ta mini karta) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/10">
+                        <div class="p-3 rounded-2xl bg-white/5">
+                            <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
+                                <i data-lucide="thermometer" class="w-3.5 h-3.5 text-orange-400"></i>
+                                <span>His qilinishi</span>
+                            </div>
+                            <p id="hero-feels" class="text-base sm:text-lg font-bold text-white">--°C</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/5">
+                            <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
+                                <i data-lucide="wind" class="w-3.5 h-3.5 text-sky-400"></i>
+                                <span>Shamol tezligi</span>
+                            </div>
+                            <p id="hero-wind" class="text-base sm:text-lg font-bold text-white">-- km/soat</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/5">
+                            <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
+                                <i data-lucide="droplets" class="w-3.5 h-3.5 text-blue-400"></i>
+                                <span>Namlik</span>
+                            </div>
+                            <p id="hero-humidity" class="text-base sm:text-lg font-bold text-white">--%</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/5">
+                            <div class="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
+                                <i data-lucide="gauge" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>Bosim</span>
+                            </div>
+                            <p id="hero-pressure" class="text-base sm:text-lg font-bold text-white">-- gPa</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tanlangan kun uchun soatlik tafsilotlar (5 ustun) -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i>
+                                    <span id="hourly-title">Soatlik prognoz (Bugun)</span>
+                                </h3>
+                                <p id="hourly-subtitle" class="text-xs text-slate-400 mt-0.5">Faol model: ECMWF (Yevropa)</p>
+                            </div>
+                            <span id="hourly-precip-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/25">
+                                Yog‘in: 0 mm
+                            </span>
+                        </div>
+
+                        <!-- Soatlik kartochkalar ro'yxati -->
+                        <div id="hourly-list" class="space-y-2.5 max-h-[315px] overflow-y-auto pr-1">
+                            <!-- JS orqali to'ldiriladi -->
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+                        <span>Batafsil soatlik ko‘rish uchun quyidagi kunlardan birini bosing</span>
+                        <span id="active-model-badge" class="font-semibold text-sky-300">ECMWF</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- YANGI BO'LIM: O'RTA OSIYO YOG'INGARCHILIK XARITASI -->
+            <section id="central-asia-map-section" class="glass-card rounded-3xl p-5 sm:p-7">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                                <i data-lucide="map" class="w-5 h-5 text-sky-400"></i>
+                                <span>O‘rta Osiyo Yog‘ingarchilik Xaritasi</span>
+                            </h3>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                                5 Davlat • Real Vaqt
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            O‘zbekiston, Qozog‘iston, Qirg‘iziston, Tojikiston va Turkmaniston bo‘ylab yog‘in miqdori (mm) va radar zonalari
+                        </p>
+                    </div>
+
+                    <!-- Xarita uchun Model va Animatsiya tugmalari -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex p-1 rounded-xl bg-slate-900/75 border border-white/10">
+                            <button onclick="setMapModel('ecmwf')" id="map-model-ecmwf" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white transition">
+                                ECMWF
+                            </button>
+                            <button onclick="setMapModel('icon')" id="map-model-icon" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+                                ICON
+                            </button>
+                            <button onclick="setMapModel('gfs')" id="map-model-gfs" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+                                GFS
+                            </button>
+                        </div>
+
+                        <button onclick="toggleMapPlay()" id="map-play-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-semibold transition">
+                            <i data-lucide="play" id="map-play-icon" class="w-3.5 h-3.5"></i>
+                            <span id="map-play-text">Animatsiya</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kunni tanlash slayd-paneli (1-kundan 10-kungacha) -->
+                <div class="mb-4 p-3.5 rounded-2xl bg-slate-900/55 border border-white/10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm">
+                            <i data-lucide="calendar" class="w-4 h-4 text-sky-400"></i>
+                            <span class="text-slate-300">Tanlangan kun:</span>
+                            <span id="map-selected-date-label" class="font-bold text-white">Bugun</span>
+                            <span id="map-model-status-note" class="hidden text-[11px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/25">
+                                ICON 7 kunlik — ECMWF ko‘rsatilmoqda
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-400">
+                            Maksimal yog‘in (O‘rta Osiyo): <strong id="map-max-precip-stat" class="text-sky-300">-- mm</strong>
+                        </div>
+                    </div>
+
+                    <!-- 10 kunlik tezkor tugmalar -->
+                    <div id="map-days-strip" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                        <!-- JS orqali to'ldiriladi -->
+                    </div>
+                </div>
+
+                <!-- Leaflet Xarita Konteyneri -->
+                <div class="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+                    <div id="ca-precip-map"></div>
+
+                    <!-- Xarita yuklanish indikatori -->
+                    <div id="map-loading-badge" class="absolute top-3 right-3 z-[500] px-3 py-1.5 rounded-xl bg-slate-900/85 backdrop-blur-md border border-white/15 text-xs text-sky-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                        <span>O‘rta Osiyo nuqtalari yuklanmoqda...</span>
+                    </div>
+                </div>
+
+                <!-- Yog'ingarchilik ranglar shkalasi (Legend) -->
+                <div class="mt-4 pt-4 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="palette" class="w-4 h-4 text-sky-400"></i>
+                        <span>Yog‘ingarchilik miqdori shkalasi (24 soatlik mm):</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-white/10 text-slate-300">
+                            <span class="w-3 h-3 rounded-full bg-[#64748b]"></span> 0 mm (Quruq)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-white/10 text-sky-200">
+                            <span class="w-3 h-3 rounded-full bg-[#38bdf8]"></span> 0.1 – 2 mm (Kuchsiz)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-white/10 text-blue-200">
+                            <span class="w-3 h-3 rounded-full bg-[#2563eb]"></span> 2 – 10 mm (O‘rtacha)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-white/10 text-purple-200">
+                            <span class="w-3 h-3 rounded-full bg-[#7c3aed]"></span> 10 – 25 mm (Kuchli)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-white/10 text-rose-200">
+                            <span class="w-3 h-3 rounded-full bg-[#e11d48]"></span> 25+ mm (Juda kuchli)
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10 Kunlik Prognoz Ro'yxati / Grid -->
+            <section class="glass-card rounded-3xl p-5 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="calendar-days" class="w-5 h-5 text-sky-400"></i>
+                            <span>10 Kunlik Ob-havo Prognozi</span>
+                        </h3>
+                        <p id="ten-day-subtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                            Tanlangan model bo‘yicha kunlik harorat oralig‘i va yog‘ingarchilik ehtimoli
+                        </p>
+                    </div>
+
+                    <!-- Taqqoslash rejimi afsonasi -->
+                    <div id="legend-pills" class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/25">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span> ECMWF
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ICON
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/25">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> GFS
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 10 kunlik elementlar konteyneri -->
+                <div id="daily-forecast-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- JS orqali to'ldiriladi -->
+                </div>
+            </section>
+
+            <!-- Interaktiv Multi-Model Taqqoslash Grafigi (SVG) -->
+            <section class="glass-card rounded-3xl p-5 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="activity" class="w-5 h-5 text-emerald-400"></i>
+                            <span>3 Model Harorat va Yog‘ingarchilik Grafigi (10 Kun)</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                            ECMWF, ICON va GFS modellarining kunduzgi (Max) va tungi (Min) harorat chiziqlari taqqoslovi
+                        </p>
+                    </div>
+
+                    <!-- Grafik rejimini almashtirish -->
+                    <div class="inline-flex p-1 rounded-xl bg-slate-900/70 border border-white/10 self-start">
+                        <button onclick="setChartMode('max')" id="chart-btn-max" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white transition">
+                            Kunduzgi (Max)
+                        </button>
+                        <button onclick="setChartMode('min')" id="chart-btn-min" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+                            Tungi (Min)
+                        </button>
+                        <button onclick="setChartMode('precip')" id="chart-btn-precip" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+                            Yog‘ingarchilik (mm)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chart.js Grafik konteyneri -->
+                <div class="relative w-full h-72 sm:h-80">
+                    <canvas id="comparison-chart-canvas"></canvas>
+                </div>
+            </section>
+
+            <!-- Modellar haqida qisqa sinoptik qo'llanma (Footer Card) -->
+            <footer class="glass-card rounded-3xl p-5 sm:p-7">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="info" class="w-5 h-5 text-sky-400"></i>
+                    <h4 class="text-base sm:text-lg font-bold text-white">Qaysi modelga qachon ishonish kerak?</h4>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                    <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/20">
+                        <div class="flex items-center gap-2 font-bold text-sky-300 mb-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                            <span>ECMWF (Yevropa markazi)</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            Jahondagi eng aniq global model (~9 km setka). <strong>3–10 kunlik umumiy prognoz</strong>, harorat o‘zgarishlari va sovuq antitsiklonlar kirib kelishini eng kam xato bilan ko‘rsatadi.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/20">
+                        <div class="flex items-center gap-2 font-bold text-emerald-300 mb-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span>ICON (Germaniya DWD)</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            <strong>1–3 kunlik qisqa muddat</strong>, mahalliy bulutlilik, yomg‘ir yoki qor yog‘ish soatlari hamda frontal chegaralarni GFSga qaraganda aniqroq ushlaydi (7–7.5 kunlik muddatga ega).
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/20">
+                        <div class="flex items-center gap-2 font-bold text-amber-300 mb-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span>GFS (AQSH NOAA)</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            Har 6 soatda tezkor yangilanadi. Uzoq muddatli atmosfera oqimlarini erta ilg‘aydi, biroq qishki sovuqlarni yoki yog‘in miqdorini biroz bo‘rttirib ko‘rsatishi mumkin.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+                    <span>Ma’lumotlar manbai: Open-Meteo Multi-Model API (ECMWF IFS, DWD ICON, NOAA GFS)</span>
+                    <span id="last-updated-time">So‘nggi yangilanish: --:--</span>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURATSIYA VA O'ZBEKISTON SHAHARLARI RO'YXATI
+        // =========================================================================
+        const UZBEKISTAN_CITIES = [
+            { name: "Ko‘kdala / Qarshi", region: "Qashqadaryo viloyati, O‘zbekiston", lat: 38.86, lon: 66.80 },
+            { name: "Chiroqchi", region: "Qashqadaryo viloyati, O‘zbekiston", lat: 39.03, lon: 66.57 },
+            { name: "Toshkent", region: "Toshkent shahri, O‘zbekiston", lat: 41.31, lon: 69.28 },
+            { name: "Samarqand", region: "Samarqand viloyati, O‘zbekiston", lat: 39.65, lon: 66.96 },
+            { name: "Buxoro", region: "Buxoro viloyati, O‘zbekiston", lat: 39.77, lon: 64.42 },
+            { name: "Andijon", region: "Andijon viloyati, O‘zbekiston", lat: 40.78, lon: 72.34 },
+            { name: "Farg‘ona", region: "Farg‘ona viloyati, O‘zbekiston", lat: 40.38, lon: 71.78 },
+            { name: "Namangan", region: "Namangan viloyati, O‘zbekiston", lat: 41.00, lon: 71.67 },
+            { name: "Nukus", region: "Qoraqalpog‘iston Respublikasi", lat: 42.46, lon: 59.61 },
+            { name: "Termiz", region: "Surxondaryo viloyati, O‘zbekiston", lat: 37.22, lon: 67.28 },
+            { name: "Urganch", region: "Xorazm viloyati, O‘zbekiston", lat: 41.55, lon: 60.63 },
+            { name: "Jizzax", region: "Jizzax viloyati, O‘zbekiston", lat: 40.12, lon: 67.84 },
+            { name: "Navoiy", region: "Navoiy viloyati, O‘zbekiston", lat: 40.08, lon: 65.38 },
+            { name: "Guliston", region: "Sirdaryo viloyati, O‘zbekiston", lat: 40.49, lon: 68.78 }
+        ];
+
+        const UZ_WEEKDAYS = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+        const UZ_MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+
+        // Dastur holati (State)
+        let state = {
+            currentCity: UZBEKISTAN_CITIES[0],
+            activeModel: 'ecmwf', // 'ecmwf' | 'icon' | 'gfs' | 'compare'
+            selectedDayIndex: 0,
+            chartMode: 'max', // 'max' | 'min' | 'precip'
+            weatherData: null, // Normalizatsiya qilingan 3 model ma'lumotlari
+            isFallback: false,
+            // O'rta Osiyo yog'ingarchilik xaritasi holati
+            mapModel: 'ecmwf',
+            mapDayIndex: 0,
+            mapPlaying: false,
+            mapPlayTimer: null,
+            caGridData: [] // 36 ta O'rta Osiyo nuqtasi uchun 3-model yog'ingarchilik ma'lumotlari
+        };
+
+        let comparisonChartInstance = null;
+        let caMap = null;
+        let caBorderLayer = null;
+        let caPrecipLayerGroup = null;
+        let caCountryAggregates = {};
+
+        // =========================================================================
+        // 1B. O'RTA OSIYO DAVLATLARI VA 36 TA METEO-TUGUN NUQTALARI
+        // =========================================================================
+        const CENTRAL_ASIA_POINTS = [
+            // O'zbekiston (11 ta nuqta)
+            { name: "Ko‘kdala / Qarshi", country: "O‘zbekiston", iso: "UZB", lat: 38.86, lon: 66.80 },
+            { name: "Toshkent", country: "O‘zbekiston", iso: "UZB", lat: 41.31, lon: 69.28 },
+            { name: "Samarqand", country: "O‘zbekiston", iso: "UZB", lat: 39.65, lon: 66.96 },
+            { name: "Buxoro", country: "O‘zbekiston", iso: "UZB", lat: 39.77, lon: 64.42 },
+            { name: "Farg‘ona", country: "O‘zbekiston", iso: "UZB", lat: 40.38, lon: 71.78 },
+            { name: "Andijon", country: "O‘zbekiston", iso: "UZB", lat: 40.78, lon: 72.34 },
+            { name: "Termiz", country: "O‘zbekiston", iso: "UZB", lat: 37.22, lon: 67.28 },
+            { name: "Urganch", country: "O‘zbekiston", iso: "UZB", lat: 41.55, lon: 60.63 },
+            { name: "Nukus", country: "O‘zbekiston", iso: "UZB", lat: 42.46, lon: 59.61 },
+            { name: "Navoiy", country: "O‘zbekiston", iso: "UZB", lat: 40.08, lon: 65.38 },
+            { name: "Uchquduq (Qizilqum)", country: "O‘zbekiston", iso: "UZB", lat: 42.15, lon: 63.55 },
+
+            // Qozog'iston (12 ta nuqta)
+            { name: "Ostona (Astana)", country: "Qozog‘iston", iso: "KAZ", lat: 51.16, lon: 71.47 },
+            { name: "Olmaota (Almaty)", country: "Qozog‘iston", iso: "KAZ", lat: 43.22, lon: 76.85 },
+            { name: "Chimkent (Shymkent)", country: "Qozog‘iston", iso: "KAZ", lat: 42.34, lon: 69.59 },
+            { name: "Qizilo‘rda", country: "Qozog‘iston", iso: "KAZ", lat: 44.84, lon: 65.50 },
+            { name: "Taraz", country: "Qozog‘iston", iso: "KAZ", lat: 42.90, lon: 71.36 },
+            { name: "Aqto‘be", country: "Qozog‘iston", iso: "KAZ", lat: 50.28, lon: 57.16 },
+            { name: "Oqtov (Aktau)", country: "Qozog‘iston", iso: "KAZ", lat: 43.65, lon: 51.16 },
+            { name: "Atirau", country: "Qozog‘iston", iso: "KAZ", lat: 47.09, lon: 51.92 },
+            { name: "Qarag‘anda", country: "Qozog‘iston", iso: "KAZ", lat: 49.80, lon: 73.10 },
+            { name: "O‘skemen", country: "Qozog‘iston", iso: "KAZ", lat: 49.95, lon: 82.62 },
+            { name: "Qo‘stanay", country: "Qozog‘iston", iso: "KAZ", lat: 53.21, lon: 63.62 },
+            { name: "Balxash", country: "Qozog‘iston", iso: "KAZ", lat: 46.84, lon: 74.98 },
+
+            // Qirg'iziston (4 ta nuqta)
+            { name: "Bishkek", country: "Qirg‘iziston", iso: "KGZ", lat: 42.87, lon: 74.59 },
+            { name: "O‘sh", country: "Qirg‘iziston", iso: "KGZ", lat: 40.52, lon: 72.79 },
+            { name: "Jalolobod", country: "Qirg‘iziston", iso: "KGZ", lat: 40.93, lon: 73.00 },
+            { name: "Norin", country: "Qirg‘iziston", iso: "KGZ", lat: 41.43, lon: 76.00 },
+
+            // Tojikiston (4 ta nuqta)
+            { name: "Dushanbe", country: "Tojikiston", iso: "TJK", lat: 38.56, lon: 68.78 },
+            { name: "Xo‘jand", country: "Tojikiston", iso: "TJK", lat: 40.28, lon: 69.62 },
+            { name: "Bo‘xtar", country: "Tojikiston", iso: "TJK", lat: 37.83, lon: 68.78 },
+            { name: "Xorug‘ (Pomir)", country: "Tojikiston", iso: "TJK", lat: 37.49, lon: 71.55 },
+
+            // Turkmaniston (5 ta nuqta)
+            { name: "Ashxobod", country: "Turkmaniston", iso: "TKM", lat: 37.96, lon: 58.32 },
+            { name: "Turkmanobod", country: "Turkmaniston", iso: "TKM", lat: 39.07, lon: 63.57 },
+            { name: "Mari", country: "Turkmaniston", iso: "TKM", lat: 37.59, lon: 61.83 },
+            { name: "Toshhovuz", country: "Turkmaniston", iso: "TKM", lat: 41.83, lon: 59.96 },
+            { name: "Turkmanboshi", country: "Turkmaniston", iso: "TKM", lat: 40.02, lon: 52.96 }
+        ];
+
+        // Oflayn va zaxira holat uchun O'rta Osiyo davlatlarining soddalashtirilgan GeoJSON chegaralari
+        const FALLBACK_CA_GEOJSON = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": { "name": "O‘zbekiston", "iso": "UZB", "center": [41.3, 64.5] },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [[[56.0, 45.6], [58.5, 45.6], [61.0, 44.0], [66.0, 43.5], [68.5, 41.8], [71.0, 42.2], [73.1, 40.8], [71.5, 39.9], [68.8, 40.2], [67.3, 39.4], [67.8, 37.2], [65.2, 38.2], [62.2, 40.2], [60.0, 41.3], [57.0, 41.3], [56.0, 45.6]]]
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "properties": { "name": "Qozog‘iston", "iso": "KAZ", "center": [48.2, 67.5] },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [[[46.5, 48.5], [51.0, 51.5], [61.5, 54.0], [70.0, 55.2], [78.0, 53.5], [87.2, 49.2], [85.5, 47.0], [80.0, 44.8], [79.5, 42.3], [73.5, 42.9], [69.5, 41.5], [66.0, 43.5], [61.0, 44.0], [56.0, 45.6], [52.5, 41.5], [50.3, 44.5], [52.0, 46.8], [46.5, 48.5]]]
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "properties": { "name": "Qirg‘iziston", "iso": "KGZ", "center": [41.5, 74.8] },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [[[69.5, 40.1], [71.0, 42.2], [73.5, 42.9], [79.5, 42.3], [78.0, 40.5], [73.8, 39.5], [71.5, 39.9], [69.5, 40.1]]]
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "properties": { "name": "Tojikiston", "iso": "TJK", "center": [38.8, 71.0] },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [[[67.3, 39.4], [68.8, 40.2], [71.5, 39.9], [73.8, 39.5], [74.9, 37.4], [71.5, 36.7], [68.0, 37.0], [67.3, 39.4]]]
+                    }
+                },
+                {
+                    "type": "Feature",
+                    "properties": { "name": "Turkmaniston", "iso": "TKM", "center": [39.1, 59.3] },
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [[[52.5, 41.5], [57.0, 41.3], [60.0, 41.3], [62.2, 40.2], [65.2, 38.2], [66.5, 37.3], [62.3, 35.2], [59.5, 36.6], [54.0, 37.4], [52.5, 41.5]]]
+                    }
+                }
+            ]
+        };
+
+        // Yog'ingarchilik miqdoriga qarab rang va daraja qaytaruvchi funksiya
+        function getPrecipStyle(mm) {
+            const val = Number(mm) || 0;
+            if (val <= 0.05) {
+                return { color: "#64748b", fill: "#64748b", fillOpacity: 0.12, label: "Quruq / Yog‘insiz", badgeClass: "text-slate-300 bg-slate-700/60" };
+            }
+            if (val <= 2.0) {
+                return { color: "#38bdf8", fill: "#38bdf8", fillOpacity: 0.34, label: "Kuchsiz yog‘ingarchilik", badgeClass: "text-sky-200 bg-sky-500/30" };
+            }
+            if (val <= 10.0) {
+                return { color: "#2563eb", fill: "#2563eb", fillOpacity: 0.45, label: "O‘rtacha yog‘ingarchilik", badgeClass: "text-blue-200 bg-blue-600/40" };
+            }
+            if (val <= 25.0) {
+                return { color: "#7c3aed", fill: "#7c3aed", fillOpacity: 0.55, label: "Kuchli yog‘ingarchilik", badgeClass: "text-purple-200 bg-purple-600/45" };
+            }
+            return { color: "#e11d48", fill: "#e11d48", fillOpacity: 0.65, label: "Juda kuchli jala / qor", badgeClass: "text-rose-200 bg-rose-600/50" };
+        }
+            if (code === 0) {
+                return {
+                    text: isDay ? "Ochiq, quyoshli osmon" : "Ochiq, yulduzli tun",
+                    icon: isDay ? "sun" : "moon",
+                    color: isDay ? "text-amber-400" : "text-indigo-300",
+                    bgType: isDay ? "clear-day" : "night"
+                };
+            }
+            if (code === 1) {
+                return {
+                    text: "Asosan ochiq",
+                    icon: isDay ? "sun" : "moon",
+                    color: isDay ? "text-amber-300" : "text-indigo-200",
+                    bgType: isDay ? "clear-day" : "night"
+                };
+            }
+            if (code === 2) {
+                return {
+                    text: "Qisman bulutli",
+                    icon: isDay ? "cloud-sun" : "cloud-moon",
+                    color: "text-sky-300",
+                    bgType: isDay ? "clear-day" : "night"
+                };
+            }
+            if (code === 3) {
+                return {
+                    text: "Bulutli havo",
+                    icon: "cloud",
+                    color: "text-slate-300",
+                    bgType: "cloudy"
+                };
+            }
+            if (code === 45 || code === 48) {
+                return {
+                    text: "Tuman tushishi",
+                    icon: "cloud-fog",
+                    color: "text-slate-300",
+                    bgType: "cloudy"
+                };
+            }
+            if ([51, 53, 55, 56, 57].includes(code)) {
+                return {
+                    text: "Mayda yomg‘ir (shivalama)",
+                    icon: "cloud-drizzle",
+                    color: "text-sky-300",
+                    bgType: "rainy"
+                };
+            }
+            if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
+                return {
+                    text: code >= 65 || code === 82 ? "Kuchli yomg‘ir" : "Yomg‘ir yog‘adi",
+                    icon: "cloud-rain",
+                    color: "text-blue-400",
+                    bgType: "rainy"
+                };
+            }
+            if ([71, 73, 75, 77, 85, 86].includes(code)) {
+                return {
+                    text: code === 75 || code === 86 ? "Kuchli qor yog‘ishi" : "Qor yog‘adi",
+                    icon: "snowflake",
+                    color: "text-cyan-200",
+                    bgType: "snowy"
+                };
+            }
+            if ([95, 96, 99].includes(code)) {
+                return {
+                    text: "Momaqaldiroq va jala",
+                    icon: "cloud-lightning",
+                    color: "text-amber-300",
+                    bgType: "rainy"
+                };
+            }
+            return { text: "O‘zgaruvchan bulutli", icon: "cloud-sun", color: "text-sky-300", bgType: "cloudy" };
+        }
+
+        // Dinamik orqa fonni yangilash
+        function updateDynamicBackground(bgType) {
+            const body = document.body;
+            body.classList.remove('bg-clear-day', 'bg-cloudy', 'bg-rainy', 'bg-snowy', 'bg-night');
+            body.classList.add(`bg-${bgType || 'clear-day'}`);
+        }
+
+        // =========================================================================
+        // 6. INTERAKTIV MULTI-MODEL CHART.JS GRAFIK (ECMWF vs ICON vs GFS)
+        // =========================================================================
+        function renderComparisonChart() {
+            const canvas = document.getElementById("comparison-chart-canvas");
+            if (!canvas || typeof Chart === "undefined") return;
+
+            const { weatherData, chartMode } = state;
+            const { dates, models } = weatherData;
+
+            const labels = dates.map((dateStr, idx) => {
+                if (idx === 0) return "Bugun";
+                const dObj = new Date(dateStr + "T12:00:00");
+                return `${dObj.getDate()}-${UZ_MONTHS[dObj.getMonth()].slice(0, 3)}`;
+            });
+
+            const getSeries = (modelKey) => {
+                return models[modelKey].daily.map(d => {
+                    if (!d.available) return null;
+                    if (chartMode === "max") return d.tempMax;
+                    if (chartMode === "min") return d.tempMin;
+                    return d.precipSum;
+                });
+            };
+
+            const isPrecip = chartMode === "precip";
+            const chartType = isPrecip ? "bar" : "line";
+
+            const datasets = [
+                {
+                    label: "ECMWF (Yevropa)",
+                    data: getSeries("ecmwf"),
+                    borderColor: "#38bdf8",
+                    backgroundColor: isPrecip ? "rgba(56, 189, 248, 0.78)" : "rgba(56, 189, 248, 0.15)",
+                    borderWidth: 3,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#0f172a",
+                    borderRadius: 6
+                },
+                {
+                    label: "ICON (Germaniya)",
+                    data: getSeries("icon"),
+                    borderColor: "#34d399",
+                    backgroundColor: isPrecip ? "rgba(52, 211, 153, 0.78)" : "rgba(52, 211, 153, 0.15)",
+                    borderWidth: 3,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#0f172a",
+                    borderRadius: 6
+                },
+                {
+                    label: "GFS (AQSH)",
+                    data: getSeries("gfs"),
+                    borderColor: "#fbbf24",
+                    backgroundColor: isPrecip ? "rgba(251, 191, 36, 0.78)" : "rgba(251, 191, 36, 0.15)",
+                    borderWidth: 2.5,
+                    borderDash: isPrecip ? [] : [5, 4],
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#0f172a",
+                    borderRadius: 6
+                }
+            ];
+
+            if (comparisonChartInstance) {
+                comparisonChartInstance.destroy();
+            }
+
+            comparisonChartInstance = new Chart(canvas.getContext("2d"), {
+                type: chartType,
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: "index", intersect: false },
+                    onClick: (event, elements) => {
+                        if (elements && elements.length > 0) {
+                            selectDay(elements[0].index);
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: "#e2e8f0", font: { family: "Inter", weight: "600", size: 12 } }
+                        },
+                        tooltip: {
+                            backgroundColor: "rgba(15, 23, 42, 0.94)",
+                            titleColor: "#ffffff",
+                            bodyColor: "#e2e8f0",
+                            borderColor: "rgba(255,255,255,0.18)",
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const v = ctx.parsed.y;
+                                    if (v === null || v === undefined) return `${ctx.dataset.label}: Mavjud emas`;
+                                    return `${ctx.dataset.label}: ${v}${isPrecip ? " mm" : "°C"}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: "rgba(255, 255, 255, 0.06)" },
+                            ticks: { color: "#cbd5e1", font: { family: "Inter", size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: isPrecip,
+                            grid: { color: "rgba(255, 255, 255, 0.08)" },
+                            ticks: {
+                                color: "#94a3b8",
+                                font: { family: "Inter", size: 11 },
+                                callback: (val) => `${val}${isPrecip ? " mm" : "°"}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 6B. O'RTA OSIYO YOG'INGARCHILIK XARITASI (LEAFLET + 36 TA NUQTA + CHEGARALAR)
+        // =========================================================================
+        function initCentralAsiaMap() {
+            const mapEl = document.getElementById("ca-precip-map");
+            if (!mapEl || typeof L === "undefined" || caMap) return;
+
+            caMap = L.map("ca-precip-map", {
+                center: [42.2, 66.5],
+                zoom: 4,
+                minZoom: 3,
+                maxZoom: 9,
+                zoomControl: true
+            });
+
+            // Dark CartoDB xarita qatlami (Internet bo'lmasa ham chegara poligonlari ko'rinaveradi)
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                subdomains: "abcd",
+                maxZoom: 18
+            }).addTo(caMap);
+
+            caPrecipLayerGroup = L.layerGroup().addTo(caMap);
+
+            // Davlatlar chegarasini yuklash (avval zaxira GeoJSON ni chizamiz, so'ng aniqroq tashqi GeoJSON yuklansa yangilaymiz)
+            renderCountryBorders(FALLBACK_CA_GEOJSON);
+            loadExternalCentralAsiaBorders();
+        }
+
+        async function loadExternalCentralAsiaBorders() {
+            try {
+                const res = await fetch("https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json");
+                if (!res.ok) return;
+                const worldData = await res.json();
+                const targetIsos = new Set(["UZB", "KAZ", "KGZ", "TJK", "TKM"]);
+                const isoNames = {
+                    UZB: "O‘zbekiston",
+                    KAZ: "Qozog‘iston",
+                    KGZ: "Qirg‘iziston",
+                    TJK: "Tojikiston",
+                    TKM: "Turkmaniston"
+                };
+
+                const filteredFeatures = worldData.features
+                    .filter(f => targetIsos.has(f.id))
+                    .map(f => ({
+                        ...f,
+                        properties: {
+                            ...f.properties,
+                            iso: f.id,
+                            name: isoNames[f.id] || f.properties.name
+                        }
+                    }));
+
+                if (filteredFeatures.length >= 4) {
+                    renderCountryBorders({ type: "FeatureCollection", features: filteredFeatures });
+                    updateCentralAsiaMapLayer();
+                }
+            } catch (e) {
+                // Oflayn yoki GitHub bloklangan bo'lsa, ichki FALLBACK_CA_GEOJSON ishlayveradi
+            }
+        }
+
+        function renderCountryBorders(geoJsonData) {
+            if (!caMap) return;
+            if (caBorderLayer) {
+                caMap.removeLayer(caBorderLayer);
+            }
+
+            caBorderLayer = L.geoJSON(geoJsonData, {
+                style: (feature) => {
+                    const iso = feature.properties.iso;
+                    const avgMm = caCountryAggregates[iso]?.avgMm ?? 0;
+                    const pStyle = getPrecipStyle(avgMm);
+                    return {
+                        color: "#94a3b8",
+                        weight: 1.8,
+                        opacity: 0.75,
+                        fillColor: pStyle.fill,
+                        fillOpacity: avgMm > 0.05 ? Math.min(0.32, pStyle.fillOpacity * 0.65) : 0.06
+                    };
+                },
+                onEachFeature: (feature, layer) => {
+                    const cName = feature.properties.name;
+                    const iso = feature.properties.iso;
+
+                    // Davlat nomi yorlig'i
+                    layer.bindTooltip(cName, {
+                        permanent: true,
+                        direction: "center",
+                        className: "country-label-tooltip"
+                    });
+
+                    layer.on("click", (e) => {
+                        const stats = caCountryAggregates[iso] || { avgMm: 0, maxMm: 0, maxCity: "-" };
+                        const pStyle = getPrecipStyle(stats.maxMm);
+                        L.popup()
+                            .setLatLng(e.latlng)
+                            .setContent(`
+                                <div class="min-w-[190px] p-1">
+                                    <div class="text-xs font-bold uppercase tracking-wider text-sky-300">${cName}</div>
+                                    <div class="text-sm font-extrabold text-white mt-1">O‘rtacha yog‘in: ${stats.avgMm.toFixed(1)} mm</div>
+                                    <div class="text-xs text-slate-300 mt-1">Eng ko‘p: <strong>${stats.maxMm.toFixed(1)} mm</strong> (${stats.maxCity})</div>
+                                    <div class="mt-2 inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold ${pStyle.badgeClass}">
+                                        ${pStyle.label}
+                                    </div>
+                                </div>
+                            `)
+                            .openOn(caMap);
+                    });
+                }
+            }).addTo(caMap);
+        }
+
+        // Open-Meteo Multi-Location API orqali O'rta Osiyoning 36 ta nuqtasi uchun yog'ingarchilikni yuklash
+        async function fetchCentralAsiaPrecipitation() {
+            const badge = document.getElementById("map-loading-badge");
+            if (badge) badge.classList.remove("hidden");
+
+            const lats = CENTRAL_ASIA_POINTS.map(p => p.lat).join(",");
+            const lons = CENTRAL_ASIA_POINTS.map(p => p.lon).join(",");
+
+            const url = new URL("https://api.open-meteo.com/v1/forecast");
+            url.searchParams.set("latitude", lats);
+            url.searchParams.set("longitude", lons);
+            url.searchParams.set("models", "ecmwf_ifs025,gfs_seamless,icon_seamless");
+            url.searchParams.set("daily", "precipitation_sum,snowfall_sum,temperature_2m_max,temperature_2m_min");
+            url.searchParams.set("forecast_days", "10");
+            url.searchParams.set("timezone", "auto");
+
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 12000);
+                const res = await fetch(url.toString(), { signal: controller.signal });
+                clearTimeout(timer);
+
+                if (!res.ok) throw new Error("CA Map API xatosi");
+                const jsonArr = await res.json();
+                const list = Array.isArray(jsonArr) ? jsonArr : [jsonArr];
+
+                state.caGridData = CENTRAL_ASIA_POINTS.map((pt, idx) => {
+                    const item = list[idx] || {};
+                    const d = item.daily || {};
+
+                    const parseModel = (suffix) => {
+                        const pArr = d[`precipitation_sum_${suffix}`] || d.precipitation_sum || [];
+                        const sArr = d[`snowfall_sum_${suffix}`] || d.snowfall_sum || [];
+                        const maxArr = d[`temperature_2m_max_${suffix}`] || d.temperature_2m_max || [];
+                        const minArr = d[`temperature_2m_min_${suffix}`] || d.temperature_2m_min || [];
+
+                        return Array.from({ length: 10 }, (_, dayI) => {
+                            const rawP = pArr[dayI];
+                            const available = rawP !== null && rawP !== undefined && !Number.isNaN(rawP);
+                            return {
+                                available,
+                                precip: available ? Number(Number(rawP).toFixed(1)) : null,
+                                snow: (sArr[dayI] !== null && sArr[dayI] !== undefined) ? Number(Number(sArr[dayI]).toFixed(1)) : 0,
+                                tMax: (maxArr[dayI] !== null && maxArr[dayI] !== undefined) ? Math.round(maxArr[dayI]) : null,
+                                tMin: (minArr[dayI] !== null && minArr[dayI] !== undefined) ? Math.round(minArr[dayI]) : null
+                            };
+                        });
+                    };
+
+                    return {
+                        ...pt,
+                        models: {
+                            ecmwf: parseModel("ecmwf_ifs025"),
+                            icon: parseModel("icon_seamless"),
+                            gfs: parseModel("gfs_seamless")
+                        }
+                    };
+                });
+            } catch (err) {
+                console.warn("O'rta Osiyo xarita ma'lumotlari zaxira rejimda yaratildi:", err);
+                state.caGridData = generateFallbackCAGridData();
+            } finally {
+                if (badge) badge.classList.add("hidden");
+                renderMapDaysStrip();
+                updateCentralAsiaMapLayer();
+            }
+        }
+
+        function generateFallbackCAGridData() {
+            return CENTRAL_ASIA_POINTS.map((pt, idx) => {
+                const buildDays = (maxDays, offset) => {
+                    return Array.from({ length: 10 }, (_, dayI) => {
+                        if (dayI >= maxDays) return { available: false, precip: null, snow: 0, tMax: null, tMin: null };
+                        // G'arbdan sharqqa siljuvchi siklon simulyatsiyasi
+                        const waveFront = Math.sin((dayI * 0.85) - (pt.lon - 52) * 0.14 + (pt.lat - 37) * 0.08);
+                        const precip = waveFront > 0.25 ? Number(((waveFront - 0.2) * 18 + offset).toFixed(1)) : 0;
+                        const isMountain = pt.iso === "KGZ" || pt.iso === "TJK" || pt.lat > 47;
+                        const tMax = Math.round(14 - (pt.lat - 37) * 1.1 - (isMountain ? 5 : 0));
+                        return {
+                            available: true,
+                            precip: Math.max(0, precip),
+                            snow: (tMax <= 1 && precip > 0) ? Number((precip * 0.7).toFixed(1)) : 0,
+                            tMax,
+                            tMin: tMax - 8
+                        };
+                    });
+                };
+
+                return {
+                    ...pt,
+                    models: {
+                        ecmwf: buildDays(10, 0.5),
+                        icon: buildDays(7, 0),
+                        gfs: buildDays(10, 1.2)
+                    }
+                };
+            });
+        }
+
+        function renderMapDaysStrip() {
+            const stripEl = document.getElementById("map-days-strip");
+            if (!stripEl || !state.weatherData) return;
+
+            const dates = state.weatherData.dates;
+            stripEl.innerHTML = dates.map((dateStr, idx) => {
+                const dObj = new Date(dateStr + "T12:00:00");
+                const shortLabel = idx === 0 ? "Bugun" : (idx === 1 ? "Ertaga" : `${dObj.getDate()}-${UZ_MONTHS[dObj.getMonth()].slice(0, 3)}`);
+                const isActive = idx === state.mapDayIndex;
+
+                return `
+                    <button
+                        onclick="selectMapDay(${idx})"
+                        class="py-1.5 px-1 rounded-xl text-[11px] font-semibold transition text-center ${
+                            isActive
+                                ? "bg-sky-500 text-white shadow-md shadow-sky-500/30"
+                                : "bg-white/5 text-slate-300 hover:bg-white/15"
+                        }"
+                    >
+                        ${shortLabel}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function updateCentralAsiaMapLayer() {
+            if (!caMap || !caPrecipLayerGroup || state.caGridData.length === 0) return;
+
+            caPrecipLayerGroup.clearLayers();
+
+            const dayIdx = state.mapDayIndex;
+            let requestedModel = state.mapModel;
+            const statusNote = document.getElementById("map-model-status-note");
+
+            // ICON modeli 8-10 kunlar mavjud bo'lmasa avtomatik ECMWF ga o'tadi
+            const sampleIcon = state.caGridData[0]?.models?.icon?.[dayIdx];
+            if (requestedModel === "icon" && (!sampleIcon || !sampleIcon.available)) {
+                requestedModel = "ecmwf";
+                if (statusNote) statusNote.classList.remove("hidden");
+            } else if (statusNote) {
+                statusNote.classList.add("hidden");
+            }
+
+            // Tanlangan kun sarlavhasini yangilash
+            if (state.weatherData?.dates?.[dayIdx]) {
+                const dObj = new Date(state.weatherData.dates[dayIdx] + "T12:00:00");
+                const dayTitle = dayIdx === 0
+                    ? `Bugun (${dObj.getDate()}-${UZ_MONTHS[dObj.getMonth()]})`
+                    : `${UZ_WEEKDAYS[dObj.getDay()]}, ${dObj.getDate()}-${UZ_MONTHS[dObj.getMonth()]}`;
+                document.getElementById("map-selected-date-label").textContent = dayTitle;
+            }
+
+            let globalMaxPrecip = 0;
+            const countryStats = {
+                UZB: { sum: 0, count: 0, maxMm: 0, maxCity: "" },
+                KAZ: { sum: 0, count: 0, maxMm: 0, maxCity: "" },
+                KGZ: { sum: 0, count: 0, maxMm: 0, maxCity: "" },
+                TJK: { sum: 0, count: 0, maxMm: 0, maxCity: "" },
+                TKM: { sum: 0, count: 0, maxMm: 0, maxCity: "" }
+            };
+
+            state.caGridData.forEach(pt => {
+                const dayInfo = pt.models[requestedModel]?.[dayIdx] || pt.models.ecmwf[dayIdx];
+                if (!dayInfo || !dayInfo.available) return;
+
+                const mm = dayInfo.precip ?? 0;
+                const pStyle = getPrecipStyle(mm);
+
+                if (mm > globalMaxPrecip) globalMaxPrecip = mm;
+
+                if (countryStats[pt.iso]) {
+                    countryStats[pt.iso].sum += mm;
+                    countryStats[pt.iso].count += 1;
+                    if (mm >= countryStats[pt.iso].maxMm) {
+                        countryStats[pt.iso].maxMm = mm;
+                        countryStats[pt.iso].maxCity = pt.name;
+                    }
+                }
+
+                // 1) Yog'ingarchilik bulut/radar zonasi (yumshoq rangli doira)
+                if (mm > 0.05) {
+                    const radiusMeters = Math.min(260000, 95000 + mm * 7500);
+                    L.circle([pt.lat, pt.lon], {
+                        radius: radiusMeters,
+                        stroke: false,
+                        fillColor: pStyle.fill,
+                        fillOpacity: pStyle.fillOpacity,
+                        className: "precip-radar-blur"
+                    }).addTo(caPrecipLayerGroup);
+                }
+
+                // 2) Interaktiv shahar/nuqta markeri
+                const markerRadius = mm > 10 ? 8 : (mm > 0.1 ? 6.5 : 4.5);
+                const marker = L.circleMarker([pt.lat, pt.lon], {
+                    radius: markerRadius,
+                    color: "#ffffff",
+                    weight: mm > 0.1 ? 1.5 : 1,
+                    fillColor: pStyle.color,
+                    fillOpacity: 0.95
+                });
+
+                const snowNote = dayInfo.snow > 0 ? `<div class="text-xs text-cyan-300 mt-0.5">❄️ Qor ulushi: ${dayInfo.snow} sm</div>` : "";
+                const tempNote = dayInfo.tMax !== null ? `<div class="text-xs text-slate-300 mt-0.5">🌡 Harorat: ${dayInfo.tMax}° / ${dayInfo.tMin}°C</div>` : "";
+
+                marker.bindPopup(`
+                    <div class="min-w-[205px] p-1">
+                        <div class="text-[11px] font-semibold text-sky-300">${pt.country}</div>
+                        <div class="text-base font-extrabold text-white">${pt.name}</div>
+                        <div class="mt-2 pt-2 border-t border-white/15 flex items-center justify-between">
+                            <span class="text-xs text-slate-300">Yog‘ingarchilik (${requestedModel.toUpperCase()}):</span>
+                            <span class="text-sm font-extrabold text-white">${mm} mm</span>
+                        </div>
+                        ${snowNote}
+                        ${tempNote}
+                        <div class="mt-2 inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold ${pStyle.badgeClass}">
+                            ${pStyle.label}
+                        </div>
+                    </div>
+                `);
+
+                marker.addTo(caPrecipLayerGroup);
+            });
+
+            // Davlatlar bo'yicha o'rtacha yog'inni hisoblash va poligon rangini yangilash
+            Object.keys(countryStats).forEach(iso => {
+                const st = countryStats[iso];
+                caCountryAggregates[iso] = {
+                    avgMm: st.count > 0 ? st.sum / st.count : 0,
+                    maxMm: st.maxMm,
+                    maxCity: st.maxCity || "-"
+                };
+            });
+
+            if (caBorderLayer) {
+                caBorderLayer.setStyle((feature) => {
+                    const iso = feature.properties.iso;
+                    const avgMm = caCountryAggregates[iso]?.avgMm ?? 0;
+                    const pStyle = getPrecipStyle(avgMm);
+                    return {
+                        color: "#94a3b8",
+                        weight: 1.8,
+                        opacity: 0.78,
+                        fillColor: pStyle.fill,
+                        fillOpacity: avgMm > 0.05 ? Math.min(0.32, pStyle.fillOpacity * 0.65) : 0.06
+                    };
+                });
+            }
+
+            document.getElementById("map-max-precip-stat").textContent = `${globalMaxPrecip.toFixed(1)} mm`;
+        }
+
+        function setMapModel(modelKey) {
+            state.mapModel = modelKey;
+            ["ecmwf", "icon", "gfs"].forEach(m => {
+                const btn = document.getElementById(`map-model-${m}`);
+                if (!btn) return;
+                btn.className = m === modelKey
+                    ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white transition"
+                    : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition";
+            });
+            updateCentralAsiaMapLayer();
+        }
+
+        function selectMapDay(dayIdx) {
+            state.mapDayIndex = dayIdx;
+            renderMapDaysStrip();
+            updateCentralAsiaMapLayer();
+        }
+
+        function toggleMapPlay() {
+            const btnText = document.getElementById("map-play-text");
+            const btnIcon = document.getElementById("map-play-icon");
+
+            if (state.mapPlaying) {
+                clearInterval(state.mapPlayTimer);
+                state.mapPlaying = false;
+                if (btnText) btnText.textContent = "Animatsiya";
+                if (btnIcon) btnIcon.setAttribute("data-lucide", "play");
+                lucide.createIcons();
+                return;
+            }
+
+            state.mapPlaying = true;
+            if (btnText) btnText.textContent = "To‘xtatish";
+            if (btnIcon) btnIcon.setAttribute("data-lucide", "pause");
+            lucide.createIcons();
+
+            state.mapPlayTimer = setInterval(() => {
+                state.mapDayIndex = (state.mapDayIndex + 1) % 10;
+                renderMapDaysStrip();
+                updateCentralAsiaMapLayer();
+            }, 1300);
+        }
+
+        // =========================================================================
+        // 7. FOYDALANUVCHI INTERAKSIYALARI VA QIDIRUV (GEOCODING API)
+        // =========================================================================
+        function renderQuickCities() {
+            const container = document.getElementById("quick-cities-container");
+            container.innerHTML = UZBEKISTAN_CITIES.map((c, index) => {
+                const isActive = c.name === state.currentCity.name;
+                return `
+                    <button
+                        onclick="selectQuickCity(${index})"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                            isActive
+                                ? 'bg-sky-500 text-white shadow-md shadow-sky-500/30 border border-sky-300/40'
+                                : 'glass-pill text-slate-200 hover:bg-white/15'
+                        }"
+                    >
+                        ${c.name}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectQuickCity(index) {
+            state.currentCity = UZBEKISTAN_CITIES[index];
+            renderQuickCities();
+            fetchMultiModelWeather(state.currentCity);
+        }
+
+        function selectModel(modelKey) {
+            state.activeModel = modelKey;
+            document.querySelectorAll(".model-tab").forEach(btn => {
+                const isTarget = btn.getAttribute("data-model") === modelKey;
+                if (isTarget) {
+                    btn.className = "model-tab flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sky-500 text-white shadow-lg shadow-sky-500/25";
+                } else {
+                    btn.className = "model-tab flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:bg-white/10";
+                }
+            });
+            renderDailyList();
+            renderHourlyList();
+            lucide.createIcons();
+        }
+
+        function selectDay(dayIndex) {
+            state.selectedDayIndex = dayIndex;
+            state.mapDayIndex = dayIndex;
+            renderDailyList();
+            renderHourlyList();
+            renderMapDaysStrip();
+            updateCentralAsiaMapLayer();
+            lucide.createIcons();
+        }
+
+        function setChartMode(mode) {
+            state.chartMode = mode;
+            ["max", "min", "precip"].forEach(m => {
+                const btn = document.getElementById(`chart-btn-${m}`);
+                if (m === mode) {
+                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white transition";
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition";
+                }
+            });
+            renderComparisonChart();
+        }
+
+        function refreshWeather() {
+            const icon = document.getElementById("refresh-icon");
+            if (icon) icon.classList.add("animate-spin");
+            Promise.all([
+                fetchMultiModelWeather(state.currentCity),
+                fetchCentralAsiaPrecipitation()
+            ]).finally(() => {
+                if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 400);
+            });
+        }
+
+        // Open-Meteo Geocoding API orqali shahar qidirish
+        let searchTimeout = null;
+        const searchInput = document.getElementById("city-search-input");
+        const searchDropdown = document.getElementById("search-results-dropdown");
+        const clearBtn = document.getElementById("clear-search-btn");
+
+        searchInput.addEventListener("input", (e) => {
+            const query = e.target.value.trim();
+            clearBtn.classList.toggle("hidden", query.length === 0);
+
+            clearTimeout(searchTimeout);
+            if (query.length < 2) {
+                searchDropdown.classList.add("hidden");
+                return;
+            }
+
+            searchTimeout = setTimeout(() => searchCities(query), 350);
+        });
+
+        async function searchCities(query) {
+            try {
+                const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=6&language=uz&format=json`);
+                const data = await res.json();
+
+                if (!data.results || data.results.length === 0) {
+                    searchDropdown.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">“${query}” bo‘yicha natija topilmadi</div>`;
+                    searchDropdown.classList.remove("hidden");
+                    return;
+                }
+
+                searchDropdown.innerHTML = data.results.map(place => {
+                    const regionParts = [place.admin1, place.country].filter(Boolean).join(", ");
+                    const safeName = place.name.replace(/'/g, "\\'");
+                    const safeRegion = regionParts.replace(/'/g, "\\'");
+                    return `
+                        <button
+                            onclick="chooseSearchedCity('${safeName}', '${safeRegion}', ${place.latitude}, ${place.longitude})"
+                            class="w-full text-left px-4 py-3 hover:bg-white/10 border-b border-white/10 last:border-none flex items-center justify-between gap-2 transition"
+                        >
+                            <div>
+                                <div class="text-sm font-semibold text-white">${place.name}</div>
+                                <div class="text-xs text-slate-400">${regionParts}</div>
+                            </div>
+                            <span class="text-[11px] text-sky-300 font-mono">${place.latitude.toFixed(2)}, ${place.longitude.toFixed(2)}</span>
+                        </button>
+                    `;
+                }).join("");
+                searchDropdown.classList.remove("hidden");
+            } catch (err) {
+                console.warn("Geocoding qidiruv xatosi:", err);
+            }
+        }
+
+        function chooseSearchedCity(name, region, lat, lon) {
+            state.currentCity = { name, region: region || "Tanlangan hudud", lat, lon };
+            searchDropdown.classList.add("hidden");
+            searchInput.value = name;
+            clearBtn.classList.remove("hidden");
+            renderQuickCities();
+            fetchMultiModelWeather(state.currentCity);
+        }
+
+        function clearSearch() {
+            searchInput.value = "";
+            clearBtn.classList.add("hidden");
+            searchDropdown.classList.add("hidden");
+        }
+
+        // Tashqariga bosilganda qidiruv oynasini yopish
+        document.addEventListener("click", (e) => {
+            if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+                searchDropdown.classList.add("hidden");
+            }
+        });
+
+        // Yordamchi UI funksiyalar
+        function showLoading(isLoading) {
+            document.getElementById("loading-overlay").classList.toggle("hidden", !isLoading);
+            document.getElementById("dashboard-content").classList.toggle("hidden", isLoading);
+            if (!isLoading && caMap) {
+                setTimeout(() => caMap.invalidateSize(), 120);
+            }
+        }
+
+        function showStatusBanner(msg) {
+            document.getElementById("status-banner-text").textContent = msg;
+            document.getElementById("status-banner").classList.remove("hidden");
+        }
+
+        function hideStatusBanner() {
+            document.getElementById("status-banner").classList.add("hidden");
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            document.getElementById("last-updated-time").textContent = `So‘nggi yangilanish: ${hh}:${mm}`;
+        }
+
+        // =========================================================================
+        // 8. DASTURNI ISHGA TUSHIRISH
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            renderQuickCities();
+            initCentralAsiaMap();
+            fetchMultiModelWeather(state.currentCity);
+            fetchCentralAsiaPrecipitation();
+        });
+    </script>
+</body>
+</html>
