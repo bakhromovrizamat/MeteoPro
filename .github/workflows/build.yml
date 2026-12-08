@@ -24,10 +24,54 @@ jobs:
           distribution: 'temurin'
 
       - name: Kutubxonalarni o‘rnatish
-        run: npm install
+        run: |
+          npm install
+          npm install -D @capacitor/assets
 
       - name: Android loyiha yaratish
         run: npx cap add android
+
+      - name: Maxsus ikonka va splash yaratish
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-pil
+          mkdir -p assets
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          def draw_logo(canvas, cx, cy, scale):
+              draw = ImageDraw.Draw(canvas)
+              sun_r = int(145 * scale)
+              sx, sy = cx + int(115 * scale), cy - int(85 * scale)
+              draw.ellipse([sx - sun_r, sy - sun_r, sx + sun_r, sy + sun_r], fill=(251, 191, 36, 255))
+              c_col = (255, 255, 255, 255)
+              r1 = int(125 * scale)
+              r2 = int(155 * scale)
+              r3 = int(105 * scale)
+              draw.ellipse([cx - int(210*scale) - r1, cy + int(35*scale) - r1, cx - int(210*scale) + r1, cy + int(35*scale) + r1], fill=c_col)
+              draw.ellipse([cx - int(35*scale) - r2, cy - int(25*scale) - r2, cx - int(35*scale) + r2, cy - int(25*scale) + r2], fill=c_col)
+              draw.ellipse([cx + int(155*scale) - r3, cy + int(55*scale) - r3, cx + int(155*scale) + r3, cy + int(55*scale) + r3], fill=c_col)
+              draw.rectangle([cx - int(210*scale), cy + int(20*scale), cx + int(155*scale), cy + int(160*scale)], fill=c_col)
+
+          if not os.path.exists("assets/icon-only.png"):
+              img = Image.new("RGBA", (1024, 1024))
+              px = img.load()
+              for y in range(1024):
+                  t = y / 1023.0
+                  r = int(14 + (37 - 14) * t)
+                  g = int(165 + (99 - 165) * t)
+                  b = int(233 + (235 - 233) * t)
+                  for x in range(1024):
+                      px[x, y] = (r, g, b, 255)
+              draw_logo(img, 512, 520, 1.0)
+              img.save("assets/icon-only.png")
+
+          if not os.path.exists("assets/splash.png"):
+              splash = Image.new("RGBA", (2732, 2732), (244, 247, 251, 255))
+              draw_logo(splash, 1366, 1366, 1.35)
+              splash.save("assets/splash.png")
+          EOF
+          npx capacitor-assets generate --android
 
       - name: APK kompilyatsiya qilish
         run: |
