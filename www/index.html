@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Ob-havo — MeteoPro</title>
+<title>Ob-havo — O‘zbekiston</title>
 <style>
   :root {
     --bg: #F4F7FB;
@@ -65,7 +65,7 @@
     margin-bottom: 22px;
   }
   .splash-title {
-    font-size: 34px;
+    font-size: 36px;
     font-weight: 800;
     letter-spacing: -0.8px;
     color: #0F172A;
@@ -78,14 +78,14 @@
   }
   .splash-dev {
     text-align: center;
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.85);
     border: 1px solid #CBD5E1;
-    padding: 10px 20px;
+    padding: 10px 22px;
     border-radius: 999px;
     font-size: 14px;
     font-weight: 700;
     color: #1E293B;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
   }
   .splash-dev span { color: #2563EB; }
 
@@ -264,25 +264,60 @@
   }
   .d-card.open .d-more { display: flex; }
 
-  .map-box {
-    background: var(--card);
-    border-radius: 22px;
-    padding: 12px;
+  /* BATAFSIL O'ZBEKISTON XARITASI */
+  .map-wrapper {
+    position: relative;
+    background: #E8F1FA;
+    border-radius: 24px;
     border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
   }
-  #uz-canvas { width: 100%; height: 340px; border-radius: 16px; background: #E0F2FE; display: block; }
-  .reg-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-  .reg-btn {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 10px 12px;
-    font-size: 13px;
-    font-weight: 700;
+  #uz-canvas {
+    width: 100%;
+    height: 410px;
+    display: block;
+    touch-action: none;
+  }
+  .map-controls {
+    position: absolute;
+    right: 12px;
+    bottom: 54px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .zoom-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--border);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.1);
     cursor: pointer;
   }
+  .map-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .legend-scale {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .lg-dot { width: 10px; height: 10px; border-radius: 3px; }
 
   .alert-box {
     background: var(--card);
@@ -370,7 +405,7 @@
 <div id="app">
   <div id="ptr-box"><div class="spin"></div><span id="ptr-msg">Yangilanmoqda...</span></div>
 
-  <!-- OB-HAVO -->
+  <!-- 1. OB-HAVO -->
   <div id="scr-weather" class="screen active">
     <div class="topbar">
       <button class="pill" onclick="openModal()">
@@ -416,19 +451,33 @@
     <div class="daily-wrap" id="ui-daily"></div>
   </div>
 
-  <!-- XARITA -->
+  <!-- 2. O'ZBEKISTON INTERAKTIV XARITASI -->
   <div id="scr-map" class="screen">
     <div class="topbar">
       <div class="sec-title">O‘zbekiston xaritasi</div>
-      <button class="pill badge-blue" onclick="loadForecast(true)">Yangilash</button>
+      <button class="pill badge-blue" onclick="resetMapView()">Markazga</button>
     </div>
-    <div class="map-box">
-      <canvas id="uz-canvas" width="640" height="420"></canvas>
+    <div class="map-wrapper">
+      <canvas id="uz-canvas" width="760" height="520"></canvas>
+      <div class="map-controls">
+        <button class="zoom-btn" onclick="zoomMap(1.35)">+</button>
+        <button class="zoom-btn" onclick="zoomMap(0.74)">−</button>
+      </div>
+      <div class="map-legend">
+        <span>Yog‘in darajasi:</span>
+        <div class="legend-scale">
+          <span class="lg-dot" style="background:#93C5FD;"></span><span>Yengil</span>
+          <span class="lg-dot" style="background:#2563EB;"></span><span>O‘rta</span>
+          <span class="lg-dot" style="background:#1E3A8A;"></span><span>Kuchli</span>
+        </div>
+      </div>
     </div>
-    <div class="reg-list" id="ui-regions"></div>
+    <div style="font-size:12.5px; color:var(--muted); text-align:center; margin-top:10px; font-weight:600;">
+      Tumanlarni ko‘rish uchun xaritani yaqinlashtiring (+) yoki barmoq bilan suring
+    </div>
   </div>
 
-  <!-- XABARLAR -->
+  <!-- 3. XABARLAR -->
   <div id="scr-alerts" class="screen">
     <div class="topbar"><div class="sec-title">Xabarlar</div></div>
     <div id="ui-alerts"></div>
@@ -458,23 +507,92 @@ setTimeout(() => {
   if (sp) sp.classList.add("hide");
 }, 2200);
 
-const CITIES = [
-  { name: "Ko‘kdala", lat: 38.88, lon: 65.87 },
-  { name: "Qarshi", lat: 38.86, lon: 65.79 },
+// 14 ta viloyat chegaralari (haqiqiy koordinatalar asosida)
+const UZ_REGIONS = [
+  { name: "Qoraqalpog‘iston", pts: [[56.0,45.6],[58.6,45.6],[61.0,43.6],[62.3,42.0],[60.8,41.1],[59.8,41.4],[58.5,42.3],[56.0,41.3]] },
+  { name: "Xorazm", pts: [[59.8,41.4],[60.8,41.1],[62.3,42.0],[61.2,40.8],[60.1,41.1]] },
+  { name: "Navoiy", pts: [[61.0,43.6],[65.8,43.0],[66.6,41.3],[65.2,39.9],[63.3,40.4],[62.3,42.0]] },
+  { name: "Buxoro", pts: [[61.2,40.8],[63.3,40.4],[65.2,39.9],[64.8,39.1],[63.5,39.2],[62.1,39.9]] },
+  { name: "Samarqand", pts: [[65.2,39.9],[66.6,40.4],[67.6,39.8],[67.2,39.2],[65.6,39.3]] },
+  { name: "Qashqadaryo", pts: [[64.8,39.1],[65.6,39.3],[67.2,39.2],[67.6,38.6],[66.2,38.1],[64.6,38.6]] },
+  { name: "Surxondaryo", pts: [[66.2,38.1],[67.6,38.6],[68.4,38.0],[67.8,37.2],[66.7,37.3]] },
+  { name: "Jizzax", pts: [[66.6,41.3],[68.6,40.8],[68.9,39.6],[67.6,39.8],[66.6,40.4]] },
+  { name: "Sirdaryo", pts: [[68.4,41.0],[69.1,40.9],[69.1,40.1],[68.6,40.2]] },
+  { name: "Toshkent v.", pts: [[69.1,41.9],[71.2,42.2],[70.6,40.7],[69.1,40.6],[68.8,41.1]] },
+  { name: "Namangan", pts: [[70.6,41.6],[72.2,41.6],[71.9,40.7],[70.7,40.7]] },
+  { name: "Farg‘ona", pts: [[70.5,40.7],[71.9,40.7],[72.1,40.0],[70.6,40.1]] },
+  { name: "Andijon", pts: [[71.9,40.9],[73.1,40.8],[72.9,40.3],[71.9,40.4]] }
+];
+
+// O'zbekistonning 65+ tuman va shaharlari (zoom qilinganda ko'rinadi)
+const UZ_DISTRICTS = [
+  { name: "Ko‘kdala", lat: 38.88, lon: 65.87, major: true },
+  { name: "Qarshi", lat: 38.86, lon: 65.79, major: true },
   { name: "Chiroqchi", lat: 39.03, lon: 66.57 },
-  { name: "Shahrisabz", lat: 39.05, lon: 66.83 },
-  { name: "Toshkent", lat: 41.30, lon: 69.24 },
-  { name: "Samarqand", lat: 39.65, lon: 66.96 },
-  { name: "Buxoro", lat: 39.77, lon: 64.42 },
-  { name: "Nukus", lat: 42.46, lon: 59.61 },
-  { name: "Urganch", lat: 41.55, lon: 60.63 },
-  { name: "Navoiy", lat: 40.10, lon: 65.38 },
-  { name: "Jizzax", lat: 40.12, lon: 67.84 },
-  { name: "Guliston", lat: 40.49, lon: 68.78 },
-  { name: "Farg‘ona", lat: 40.38, lon: 71.78 },
-  { name: "Namangan", lat: 41.00, lon: 71.67 },
-  { name: "Andijon", lat: 40.78, lon: 72.34 },
-  { name: "Termiz", lat: 37.22, lon: 67.28 }
+  { name: "Shahrisabz", lat: 39.05, lon: 66.83, major: true },
+  { name: "Kitob", lat: 39.12, lon: 66.88 },
+  { name: "Yakkabog‘", lat: 38.98, lon: 66.68 },
+  { name: "Qamashi", lat: 38.82, lon: 66.46 },
+  { name: "G‘uzor", lat: 38.62, lon: 66.25 },
+  { name: "Dehqonobod", lat: 38.35, lon: 66.48 },
+  { name: "Koson", lat: 39.04, lon: 65.58 },
+  { name: "Muborak", lat: 39.26, lon: 65.15 },
+  { name: "Kasbi", lat: 38.95, lon: 65.41 },
+  { name: "Nishon", lat: 38.68, lon: 65.68 },
+  { name: "Mirishkor", lat: 38.85, lon: 65.28 },
+  { name: "Toshkent", lat: 41.30, lon: 69.24, major: true },
+  { name: "Chirchiq", lat: 41.47, lon: 69.58 },
+  { name: "Olmaliq", lat: 40.85, lon: 69.60 },
+  { name: "Angren", lat: 41.01, lon: 70.14 },
+  { name: "Bekobod", lat: 40.22, lon: 69.27 },
+  { name: "Yangiyo‘l", lat: 41.11, lon: 69.05 },
+  { name: "Bo‘stonliq", lat: 41.61, lon: 69.93 },
+  { name: "Samarqand", lat: 39.65, lon: 66.96, major: true },
+  { name: "Kattaqo‘rg‘on", lat: 39.90, lon: 66.26 },
+  { name: "Urgut", lat: 39.40, lon: 67.24 },
+  { name: "Nurobod", lat: 39.61, lon: 66.29 },
+  { name: "Ishtixon", lat: 39.96, lon: 66.48 },
+  { name: "Bulung‘ur", lat: 39.76, lon: 67.27 },
+  { name: "Buxoro", lat: 39.77, lon: 64.42, major: true },
+  { name: "G‘ijduvon", lat: 40.10, lon: 64.68 },
+  { name: "Qorako‘l", lat: 39.50, lon: 63.85 },
+  { name: "Gazli", lat: 40.13, lon: 63.45 },
+  { name: "Olot", lat: 39.42, lon: 63.80 },
+  { name: "Nukus", lat: 42.46, lon: 59.61, major: true },
+  { name: "Mo‘ynoq", lat: 43.77, lon: 59.03 },
+  { name: "Qo‘ng‘irot", lat: 43.05, lon: 58.91 },
+  { name: "To‘rtko‘l", lat: 41.55, lon: 61.00 },
+  { name: "Beruniy", lat: 41.69, lon: 60.75 },
+  { name: "Chimboy", lat: 42.93, lon: 59.78 },
+  { name: "Urganch", lat: 41.55, lon: 60.63, major: true },
+  { name: "Xiva", lat: 41.38, lon: 60.36 },
+  { name: "Xonqa", lat: 41.48, lon: 60.78 },
+  { name: "Hazorasp", lat: 41.32, lon: 61.07 },
+  { name: "Navoiy", lat: 40.10, lon: 65.38, major: true },
+  { name: "Zarafshon", lat: 41.57, lon: 64.20 },
+  { name: "Uchquduq", lat: 42.15, lon: 63.56 },
+  { name: "Nurota", lat: 40.56, lon: 65.69 },
+  { name: "Jizzax", lat: 40.12, lon: 67.84, major: true },
+  { name: "Zomin", lat: 39.96, lon: 68.40 },
+  { name: "G‘allaorol", lat: 40.02, lon: 67.59 },
+  { name: "Forish", lat: 40.52, lon: 67.23 },
+  { name: "Guliston", lat: 40.49, lon: 68.78, major: true },
+  { name: "Yangiyer", lat: 40.27, lon: 68.82 },
+  { name: "Sirdaryo", lat: 40.84, lon: 68.66 },
+  { name: "Farg‘ona", lat: 40.38, lon: 71.78, major: true },
+  { name: "Qo‘qon", lat: 40.53, lon: 70.94 },
+  { name: "Marg‘ilon", lat: 40.47, lon: 71.72 },
+  { name: "Rishton", lat: 40.35, lon: 71.28 },
+  { name: "Namangan", lat: 41.00, lon: 71.67, major: true },
+  { name: "Chust", lat: 41.00, lon: 71.24 },
+  { name: "Pop", lat: 40.87, lon: 71.11 },
+  { name: "Andijon", lat: 40.78, lon: 72.34, major: true },
+  { name: "Asaka", lat: 40.64, lon: 72.24 },
+  { name: "Xonobod", lat: 40.80, lon: 72.97 },
+  { name: "Termiz", lat: 37.22, lon: 67.28, major: true },
+  { name: "Denov", lat: 38.27, lon: 67.90 },
+  { name: "Boysun", lat: 38.20, lon: 67.20 },
+  { name: "Sherobod", lat: 37.67, lon: 67.01 }
 ];
 
 const MODELS = [
@@ -484,11 +602,15 @@ const MODELS = [
 ];
 
 let appState = {
-  city: JSON.parse(localStorage.getItem("mp_city_v3")) || CITIES[0],
+  city: JSON.parse(localStorage.getItem("mp_city_v4")) || UZ_DISTRICTS[0],
   modelIdx: 0,
   mode: "temp",
   data: null,
-  renderedHour: new Date().getHours()
+  renderedHour: new Date().getHours(),
+  mapZoom: 1,
+  mapPanX: 0,
+  mapPanY: 0,
+  rainPoints: []
 };
 
 function iconSVG(code, sz = 54) {
@@ -544,11 +666,31 @@ async function loadForecast(showToast = false) {
     const hh = String(now.getHours()).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
     document.getElementById("ui-status").textContent = `${m.label} • ${hh}:${mm} yangilandi`;
+    loadRegionalRadar();
   } catch (err) {
     document.getElementById("ui-status").textContent = `Internetga ulanmagan`;
   } finally {
     if (showToast) setTimeout(() => box.classList.remove("show"), 450);
   }
+}
+
+// O'zbekiston hududlari bo'ylab jonli yog'ingarchilik nuqtalarini yuklash
+async function loadRegionalRadar() {
+  const pts = UZ_DISTRICTS.filter(d => d.major);
+  const lats = pts.map(p => p.lat).join(",");
+  const lons = pts.map(p => p.lon).join(",");
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=precipitation,temperature_2m&timezone=auto`);
+    const arr = await r.json();
+    if (Array.isArray(arr)) {
+      appState.rainPoints = pts.map((p, i) => ({
+        ...p,
+        rain: arr[i]?.current?.precipitation || 0,
+        temp: Math.round(arr[i]?.current?.temperature_2m ?? 0)
+      }));
+      drawUzMap();
+    }
+  } catch (e) {}
 }
 
 function renderUI() {
@@ -630,38 +772,117 @@ function renderUI() {
     ? `<div class="alert-box"><b>🌧️ Yomg‘ir kutilmoqda</b><p style="margin-top:4px;color:var(--muted);font-size:13.5px;">${appState.city.name} bo‘yicha 24 soatda ${rain24.toFixed(1)} mm yog‘ingarchilik prognoz qilingan.</p></div>`
     : `<div class="alert-box"><b>✅ Xavfsiz ob-havo</b><p style="margin-top:4px;color:var(--muted);font-size:13.5px;">${appState.city.name} hududida yaqin 24 soatda noqulay ob-havo kutilmayapti.</p></div>`;
 
-  paintMap(cTemp);
+  drawUzMap();
 }
 
-function paintMap(temp) {
+/* BATAFSIL O'ZBEKISTON XARITASI (14 VILOYAT CHEGARALARI + 65+ TUMAN) */
+function lonLatToXY(lon, lat, W, H) {
+  const minLon = 55.6, maxLon = 73.5;
+  const minLat = 36.8, maxLat = 46.0;
+  const baseX = ((lon - minLon) / (maxLon - minLon)) * (W - 40) + 20;
+  const baseY = H - (((lat - minLat) / (maxLat - minLat)) * (H - 50) + 25);
+  const cx = W / 2, cy = H / 2;
+  return [
+    (baseX - cx) * appState.mapZoom + cx + appState.mapPanX,
+    (baseY - cy) * appState.mapZoom + cy + appState.mapPanY
+  ];
+}
+
+function drawUzMap() {
   const cv = document.getElementById("uz-canvas");
+  if (!cv) return;
   const ctx = cv.getContext("2d");
-  ctx.fillStyle = "#E0F2FE";
-  ctx.fillRect(0, 0, cv.width, cv.height);
+  const W = cv.width, H = cv.height;
 
-  ctx.beginPath();
-  ctx.moveTo(60,120); ctx.lineTo(155,115); ctx.lineTo(230,190);
-  ctx.lineTo(340,175); ctx.lineTo(445,195); ctx.lineTo(540,165);
-  ctx.lineTo(585,205); ctx.lineTo(525,240); ctx.lineTo(440,260);
-  ctx.lineTo(420,345); ctx.lineTo(355,340); ctx.lineTo(295,285);
-  ctx.lineTo(190,250); ctx.lineTo(115,220);
-  ctx.closePath();
-  ctx.fillStyle = "#FFF";
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#2563EB";
-  ctx.stroke();
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#E8F1FA";
+  ctx.fillRect(0, 0, W, H);
 
-  const x = 60 + ((appState.city.lon - 56) / 17.5) * 520;
-  const y = 350 - ((appState.city.lat - 37) / 8.8) * 240;
-  ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI*2); ctx.fillStyle = "#2563EB"; ctx.fill();
-  ctx.fillStyle = "#0F172A"; ctx.font = "bold 18px sans-serif";
-  ctx.fillText(`${appState.city.name}: ${temp}°`, x + 14, y + 6);
+  // 14 ta viloyat chegaralarini chizish
+  UZ_REGIONS.forEach(reg => {
+    ctx.beginPath();
+    reg.pts.forEach(([lon, lat], idx) => {
+      const [x, y] = lonLatToXY(lon, lat, W, H);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "#94A3B8";
+    ctx.stroke();
+  });
 
-  document.getElementById("ui-regions").innerHTML = CITIES.slice(0, 8).map(c =>
-    `<div class="reg-btn" onclick="pickCity('${c.name}')"><span>${c.name}</span><span style="color:var(--accent)">Ochish</span></div>`
-  ).join("");
+  // Yog'ingarchilik bulutlarini ko'rsatish
+  appState.rainPoints.forEach(pt => {
+    if (pt.rain > 0) {
+      const [x, y] = lonLatToXY(pt.lon, pt.lat, W, H);
+      const rad = Math.min(75, (28 + pt.rain * 14) * appState.mapZoom);
+      const grad = ctx.createRadialGradient(x, y, 4, x, y, rad);
+      grad.addColorStop(0, pt.rain > 2 ? "rgba(30, 58, 138, 0.55)" : "rgba(37, 99, 235, 0.42)");
+      grad.addColorStop(1, "rgba(59, 130, 246, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // 65+ tuman va shaharlarni ko'rsatish
+  UZ_DISTRICTS.forEach(d => {
+    const isSelected = d.name === appState.city.name;
+    if (!d.major && !isSelected && appState.mapZoom < 1.55) return;
+
+    const [x, y] = lonLatToXY(d.lon, d.lat, W, H);
+    ctx.beginPath();
+    ctx.arc(x, y, isSelected ? 7.5 : (d.major ? 4.5 : 3.2), 0, Math.PI * 2);
+    ctx.fillStyle = isSelected ? "#EF4444" : "#2563EB";
+    ctx.fill();
+    if (isSelected) {
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+    }
+
+    ctx.font = isSelected ? "bold 16px sans-serif" : (d.major ? "bold 13px sans-serif" : "600 12px sans-serif");
+    ctx.fillStyle = isSelected ? "#B91C1C" : "#0F172A";
+    const rInfo = appState.rainPoints.find(r => r.name === d.name);
+    const label = rInfo ? `${d.name} ${rInfo.temp}°` : d.name;
+    ctx.fillText(label, x + 8, y + 4);
+  });
 }
+
+function zoomMap(factor) {
+  appState.mapZoom = Math.min(4.2, Math.max(0.85, appState.mapZoom * factor));
+  drawUzMap();
+}
+function resetMapView() {
+  appState.mapZoom = 1;
+  appState.mapPanX = 0;
+  appState.mapPanY = 0;
+  drawUzMap();
+}
+
+// Xaritani barmoq bilan surish (Pan)
+const mapCanvas = document.getElementById("uz-canvas");
+let mapDrag = false, lastMX = 0, lastMY = 0;
+mapCanvas.addEventListener("touchstart", e => {
+  if (e.touches.length === 1) {
+    mapDrag = true;
+    lastMX = e.touches[0].clientX;
+    lastMY = e.touches[0].clientY;
+  }
+}, { passive: true });
+mapCanvas.addEventListener("touchmove", e => {
+  if (!mapDrag || e.touches.length !== 1) return;
+  appState.mapPanX += (e.touches[0].clientX - lastMX) * 1.4;
+  appState.mapPanY += (e.touches[0].clientY - lastMY) * 1.4;
+  lastMX = e.touches[0].clientX;
+  lastMY = e.touches[0].clientY;
+  drawUzMap();
+}, { passive: true });
+mapCanvas.addEventListener("touchend", () => { mapDrag = false; });
 
 function changeMode(m, el) {
   appState.mode = m;
@@ -678,19 +899,20 @@ function goTab(id, el) {
   document.getElementById(`scr-${id}`).classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   el.classList.add("active");
+  if (id === "map") drawUzMap();
 }
 function openModal() {
-  document.getElementById("ui-cities").innerHTML = CITIES.map(c =>
+  document.getElementById("ui-cities").innerHTML = UZ_DISTRICTS.map(c =>
     `<div class="city-row" onclick="pickCity('${c.name}')"><span>${c.name}</span><span>${c.name===appState.city.name?"✓":""}</span></div>`
   ).join("");
   document.getElementById("city-modal").classList.add("open");
 }
 function closeModal() { document.getElementById("city-modal").classList.remove("open"); }
 function pickCity(name) {
-  const f = CITIES.find(c => c.name === name);
+  const f = UZ_DISTRICTS.find(c => c.name === name);
   if (f) {
     appState.city = f;
-    localStorage.setItem("mp_city_v3", JSON.stringify(f));
+    localStorage.setItem("mp_city_v4", JSON.stringify(f));
     closeModal();
     loadForecast(true);
   }
@@ -702,6 +924,7 @@ const ptrBox = document.getElementById("ptr-box");
 const ptrMsg = document.getElementById("ptr-msg");
 
 window.addEventListener("touchstart", e => {
+  if (e.target.id === "uz-canvas") return;
   const scr = document.querySelector(".screen.active");
   if (scr && scr.scrollTop <= 2) {
     startY = e.touches[0].clientY;
