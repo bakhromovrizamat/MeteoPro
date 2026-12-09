@@ -289,6 +289,7 @@
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
   }
 
+  /* SOATLIK PROGNOZ KARTALARI */
   .hourly-scroll {
     display: flex;
     gap: 8px;
@@ -298,34 +299,66 @@
   }
   .hourly-scroll::-webkit-scrollbar { display: none; }
   .h-item {
-    min-width: 74px;
+    min-width: 76px;
     background: var(--card-soft);
     border: 1.5px solid transparent;
     border-radius: 18px;
-    padding: 10px 8px;
+    padding: 9px 7px;
     text-align: center;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
   }
   .h-item.now {
     background: #DBEAFE;
     border-color: #3B82F6;
   }
-  .h-time { font-size: 12px; font-weight: 800; margin-bottom: 7px; }
-  .h-val { font-size: 14.5px; font-weight: 800; margin-top: 7px; }
+  .h-time { font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+  .h-prob {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #0284C7;
+    background: rgba(2, 132, 199, 0.12);
+    padding: 2px 6px;
+    border-radius: 999px;
+    margin-top: 4px;
+    line-height: 1.15;
+  }
+  .h-val { font-size: 14.5px; font-weight: 800; margin-top: 5px; }
   .h-sub { font-size: 10px; color: var(--muted); }
 
+  /* 10 KUNLIK PROGNOZ KARTALARI */
   .daily-wrap { display: flex; flex-direction: column; gap: 7px; }
   .d-card {
     background: var(--card-soft);
     border-radius: 15px;
-    padding: 10px 12px;
+    padding: 9px 11px;
     display: grid;
-    grid-template-columns: 76px 26px 30px 1fr 32px;
+    grid-template-columns: 74px 48px 28px 1fr 30px;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     cursor: pointer;
   }
   .d-name { font-size: 13px; font-weight: 700; }
+  .d-icon-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+  }
+  .d-prob {
+    font-size: 10px;
+    font-weight: 800;
+    color: #0284C7;
+    margin-top: 2px;
+  }
   .d-lo { font-size: 12.5px; color: var(--muted); text-align: right; font-weight: 600; }
   .d-hi { font-size: 13.5px; font-weight: 800; text-align: right; }
   .bar-bg { height: 5px; background: #CBD5E1; border-radius: 999px; position: relative; overflow: hidden; }
@@ -336,9 +369,11 @@
     padding-top: 7px;
     margin-top: 5px;
     border-top: 1px solid #CBD5E1;
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--muted);
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
   }
   .d-card.open .d-more { display: flex; }
 
@@ -508,7 +543,7 @@
   }
   .fmc-row.advice .fmc-row-label { color: #1D4ED8; }
 
-  /* SOZLAMALAR VA YORDAM BO'LIMI (IXCHAM SHRIFTLAR) */
+  /* SOZLAMALAR VA YORDAM BO'LIMI */
   .set-section-label {
     font-size: 10.5px;
     font-weight: 800;
@@ -553,7 +588,6 @@
   .set-row-lbl { font-size: 12.5px; font-weight: 700; }
   .set-row-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
-  /* Toggle Switch (Ixcham) */
   .switch {
     position: relative;
     display: inline-block;
@@ -626,7 +660,7 @@
     box-shadow: 0 1px 4px rgba(15,23,42,0.08);
   }
 
-  /* BOG'LANISH VA DASTURCHI KARTALARI (USTMA-UST TUSHMAYDIGAN IXCHAM DIZAYN) */
+  /* BOG'LANISH VA DASTURCHI KARTALARI */
   .dev-banner {
     background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
     color: #FFFFFF;
@@ -767,7 +801,7 @@
   }
   .faq-item.open .faq-a { display: block; }
 
-  /* PASTKI MENYU (4 TA ASOSIY BO'LIM — IXCHAM) */
+  /* PASTKI MENYU */
   .nav-bar {
     position: fixed;
     bottom: calc(env(safe-area-inset-bottom, 8px) + 8px);
@@ -1006,7 +1040,6 @@
       <div class="sec-title">Sozlamalar</div>
     </div>
 
-    <!-- 1-BO'LIM: KO'RINISH VA BIRLIKLAR -->
     <div class="set-section-label">Ko‘rinish va birliklar</div>
     <div class="set-card">
       <div class="set-title">
@@ -1037,7 +1070,6 @@
       </div>
     </div>
 
-    <!-- 2-BO'LIM: YORDAM VA BOG'LANISH -->
     <div class="set-section-label">Yordam va bog‘lanish</div>
 
     <div class="dev-banner">
@@ -1049,7 +1081,6 @@
     <div class="set-card">
       <div class="set-title">Bog‘lanish</div>
 
-      <!-- TELEGRAM -->
       <div class="clean-contact-row tg-theme" onclick="openTelegramProfile()">
         <div class="cc-left">
           <div class="cc-icon tg">
@@ -1064,7 +1095,6 @@
         </div>
       </div>
 
-      <!-- QO'NG'IROQ VA NUSXA -->
       <div class="clean-contact-row call-theme" onclick="callDeveloperPhone()">
         <div class="cc-left">
           <div class="cc-icon call">
@@ -1097,12 +1127,12 @@
     <div class="set-card">
       <div class="set-title">Ilovadan foydalanish qo‘llanmasi</div>
       <div class="faq-item open" onclick="this.classList.toggle('open')">
-        <div class="faq-q"><span>1. Tuman yoki shaharni qanday tanlash mumkin?</span><span>▾</span></div>
-        <div class="faq-a">Bosh sahifaning yuqori chap burchagidagi hudud nomini bosing va O‘zbekistonning 68 ta tumani hamda shaharlaridan birini tanlang yoki Xarita bo‘limidan ustiga bosing.</div>
+        <div class="faq-q"><span>1. Yog‘ingarchilik ehtimoli (%) nimani bildiradi?</span><span>▾</span></div>
+        <div class="faq-a">Soatlik va 10 kunlik prognozda faqat yog‘ingarchilik ehtimoli mavjud bo‘lgan vaqtlardagina belgi ostida foiz ko‘rsatkichi chiqadi — bu o‘sha vaqtda yomg‘ir yoki qor yog‘ish ehtimoli darajasini bildiradi.</div>
       </div>
       <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-q"><span>2. Xaritadagi ranglar va chiziqlar nimani anglatadi?</span><span>▾</span></div>
-        <div class="faq-a">Ochiq yashildan to‘q yashilgacha — yomg‘ir darajasini, ochiq ko‘kdan to‘q ko‘kgacha — qor yog‘ishini, chaqmoq belgisi — momaqaldiroqni, harakatlanuvchi oq chiziqlar esa nam havo oqimi yo‘nalishini bildiradi.</div>
+        <div class="faq-q"><span>2. Tuman yoki shaharni qanday tanlash mumkin?</span><span>▾</span></div>
+        <div class="faq-a">Bosh sahifaning yuqori chap burchagidagi hudud nomini bosing va O‘zbekistonning 68 ta tumani hamda shaharlaridan birini tanlang yoki Xarita bo‘limidan ustiga bosing.</div>
       </div>
       <div class="faq-item" onclick="this.classList.toggle('open')">
         <div class="faq-q"><span>3. Ob-havo ma’lumotlari qayerdan olinadi?</span><span>▾</span></div>
@@ -1111,7 +1141,7 @@
     </div>
   </div>
 
-  <!-- PASTKI MENYU (4 TA ASOSIY BO'LIM) -->
+  <!-- PASTKI MENYU -->
   <nav class="nav-bar">
     <button class="nav-btn active" data-tab="weather" onclick="goTab('weather', this)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -1153,7 +1183,6 @@
 </div>
 
 <script>
-/* MAXFIY BOG'LANISH MA'LUMOTLARI */
 const DEV_TELEGRAM = "rizomr";
 const DEV_PHONE = "+998770821514";
 const DEV_PHONE_DISPLAY = "+998 77 082 15 14";
@@ -1209,7 +1238,6 @@ function sendFeedbackTelegram() {
   openTelegramProfile(fullText);
 }
 
-/* KIRISH EKRANI */
 setTimeout(() => {
   const sp = document.getElementById("splash-screen");
   if (sp) sp.classList.add("hide");
@@ -1397,7 +1425,7 @@ let savedPrefs = {};
 try { savedPrefs = JSON.parse(localStorage.getItem("mp_prefs_v1")) || {}; } catch (e) {}
 
 let cachedWeather = null;
-try { cachedWeather = JSON.parse(localStorage.getItem("mp_cache_v7")); } catch (e) {}
+try { cachedWeather = JSON.parse(localStorage.getItem("mp_cache_v8")); } catch (e) {}
 
 let appState = {
   city: JSON.parse(localStorage.getItem("mp_city_v6")) || UZ_DISTRICTS[0],
@@ -1580,6 +1608,7 @@ function mergeForecastDatasets(datasets) {
     apparent_temperature: [],
     relative_humidity_2m: [],
     precipitation: [],
+    precipitation_probability: [],
     wind_speed_10m: [],
     weather_code: []
   };
@@ -1589,12 +1618,17 @@ function mergeForecastDatasets(datasets) {
     const ap = avgNum(datasets.map(d => d.hourly.apparent_temperature[i]));
     const hm = avgNum(datasets.map(d => d.hourly.relative_humidity_2m ? d.hourly.relative_humidity_2m[i] : 55));
     const pr = avgNum(datasets.map(d => d.hourly.precipitation[i]));
+    let prob = Math.round(avgNum(datasets.map(d => d.hourly.precipitation_probability ? d.hourly.precipitation_probability[i] : null)));
+    if (pr >= 0.1 && prob === 0) {
+      prob = Math.min(95, Math.max(25, Math.round(pr * 30)));
+    }
     const ws = avgNum(datasets.map(d => d.hourly.wind_speed_10m[i]));
     const wc = consensusWeatherCode(datasets.map(d => d.hourly.weather_code[i]), pr, t);
     mergedHourly.temperature_2m.push(t);
     mergedHourly.apparent_temperature.push(ap);
     mergedHourly.relative_humidity_2m.push(Math.round(hm));
     mergedHourly.precipitation.push(Number(pr.toFixed(2)));
+    mergedHourly.precipitation_probability.push(Math.max(0, Math.min(100, prob)));
     mergedHourly.wind_speed_10m.push(ws);
     mergedHourly.weather_code.push(wc);
   }
@@ -1604,6 +1638,7 @@ function mergeForecastDatasets(datasets) {
     temperature_2m_max: [],
     temperature_2m_min: [],
     precipitation_sum: [],
+    precipitation_probability_max: [],
     wind_speed_10m_max: [],
     weather_code: []
   };
@@ -1612,11 +1647,16 @@ function mergeForecastDatasets(datasets) {
     const tmax = avgNum(datasets.map(d => d.daily.temperature_2m_max[i]));
     const tmin = avgNum(datasets.map(d => d.daily.temperature_2m_min[i]));
     const psum = avgNum(datasets.map(d => d.daily.precipitation_sum[i]));
+    let dprob = Math.round(avgNum(datasets.map(d => d.daily.precipitation_probability_max ? d.daily.precipitation_probability_max[i] : null)));
+    if (psum >= 0.2 && dprob === 0) {
+      dprob = Math.min(95, Math.max(25, Math.round(psum * 15)));
+    }
     const wmax = avgNum(datasets.map(d => d.daily.wind_speed_10m_max[i]));
     const wc = consensusWeatherCode(datasets.map(d => d.daily.weather_code[i]), psum, (tmax + tmin) / 2);
     mergedDaily.temperature_2m_max.push(tmax);
     mergedDaily.temperature_2m_min.push(tmin);
     mergedDaily.precipitation_sum.push(Number(psum.toFixed(1)));
+    mergedDaily.precipitation_probability_max.push(Math.max(0, Math.min(100, dprob)));
     mergedDaily.wind_speed_10m_max.push(wmax);
     mergedDaily.weather_code.push(wc);
   }
@@ -1636,8 +1676,8 @@ async function loadForecast(showToast = false) {
 
   const baseUrl = `https://api.open-meteo.com/v1/forecast?latitude=${appState.city.lat}&longitude=${appState.city.lon}` +
     `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation,wind_speed_10m` +
-    `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m` +
-    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max` +
+    `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max` +
     `&timezone=auto&forecast_days=10&nocache=${Date.now()}`;
 
   try {
@@ -1667,7 +1707,7 @@ async function loadForecast(showToast = false) {
 
     await loadRegionalDailyRain();
     try {
-      localStorage.setItem("mp_cache_v7", JSON.stringify({
+      localStorage.setItem("mp_cache_v8", JSON.stringify({
         data: appState.data,
         regional: appState.regionalDaily
       }));
@@ -1761,6 +1801,7 @@ function renderUI() {
   document.getElementById("ui-wind").textContent = formatWind(cWind);
   document.getElementById("ui-rain").textContent = `${Number(cRain || 0).toFixed(1)} mm`;
 
+  /* SOATLIK PROGNOZ (YOG'INGARCHILIK EHTIMOLI FAQAT MAVJUD BO'LGANDA FOIZDA KO'RINADI) */
   const hWrap = document.getElementById("ui-hourly");
   hWrap.innerHTML = "";
   for (let i = 0; i < 24; i++) {
@@ -1768,6 +1809,7 @@ function renderUI() {
     if (k >= data.hourly.time.length) break;
     const label = i === 0 ? "Hozir" : data.hourly.time[k].slice(11, 16);
     const code = i === 0 ? cCode : data.hourly.weather_code[k];
+    const hProb = data.hourly.precipitation_probability ? (data.hourly.precipitation_probability[k] || 0) : 0;
 
     let mainVal = `${i === 0 ? cTemp : Math.round(data.hourly.temperature_2m[k])}°`;
     let subVal = "";
@@ -1784,12 +1826,15 @@ function renderUI() {
       }
     }
 
+    const probBadge = hProb > 0 ? `<div class="h-prob">💧 ${hProb}%</div>` : "";
+
     const div = document.createElement("div");
     div.className = "h-item" + (i === 0 ? " now" : "");
-    div.innerHTML = `<div class="h-time">${label}</div>${iconSVG(code, 29, i === 0)}<div class="h-val">${mainVal}</div>${subVal ? `<div class="h-sub">${subVal}</div>` : ""}`;
+    div.innerHTML = `<div class="h-time">${label}</div>${iconSVG(code, 28, i === 0)}${probBadge}<div class="h-val">${mainVal}</div>${subVal ? `<div class="h-sub">${subVal}</div>` : ""}`;
     hWrap.appendChild(div);
   }
 
+  /* 10 KUNLIK PROGNOZ (YOG'INGARCHILIK EHTIMOLI FAQAT MAVJUD BO'LGANDA FOIZDA KO'RINADI) */
   const dWrap = document.getElementById("ui-daily");
   dWrap.innerHTML = "";
   const minAll = Math.min(...data.daily.temperature_2m_min);
@@ -1802,20 +1847,27 @@ function renderUI() {
     const name = i === 0 ? "Bugun" : i === 1 ? "Ertaga" : `${days[obj.getDay()]}, ${dt.slice(8,10)}.${dt.slice(5,7)}`;
     const lo = Math.round(data.daily.temperature_2m_min[i]);
     const hi = Math.round(data.daily.temperature_2m_max[i]);
+    const dProb = data.daily.precipitation_probability_max ? (data.daily.precipitation_probability_max[i] || 0) : 0;
     const left = Math.max(0, Math.min(86, ((lo - minAll) / diff) * 100));
     const width = Math.max(12, Math.min(100 - left, ((hi - lo) / diff) * 100));
+
+    const iconCellHtml = dProb > 0
+      ? `<div class="d-icon-col">${iconSVG(data.daily.weather_code[i], 21, false)}<span class="d-prob">${dProb}%</span></div>`
+      : `<div class="d-icon-col">${iconSVG(data.daily.weather_code[i], 24, false)}</div>`;
+
+    const probMoreText = dProb > 0 ? ` (${dProb}%)` : "";
 
     const row = document.createElement("div");
     row.className = "d-card";
     row.onclick = () => row.classList.toggle("open");
     row.innerHTML = `
       <div class="d-name">${name}</div>
-      <div>${iconSVG(data.daily.weather_code[i], 24, false)}</div>
+      ${iconCellHtml}
       <div class="d-lo">${lo}°</div>
       <div class="bar-bg"><div class="bar-fg" style="left:${left}%; width:${width}%;"></div></div>
       <div class="d-hi">${hi}°</div>
       <div class="d-more">
-        <span>${condText(data.daily.weather_code[i])}</span>
+        <span>${condText(data.daily.weather_code[i])}${probMoreText}</span>
         <span>Yog‘in: ${data.daily.precipitation_sum[i]} mm</span>
         <span>Shamol: ${formatWind(data.daily.wind_speed_10m_max[i])}</span>
       </div>
@@ -1856,18 +1908,19 @@ function render3DayAlerts(data, days) {
     const lo = Math.round(data.daily.temperature_2m_min[i]);
     const hi = Math.round(data.daily.temperature_2m_max[i]);
     const rain = data.daily.precipitation_sum[i];
+    const dProb = data.daily.precipitation_probability_max ? (data.daily.precipitation_probability_max[i] || 0) : 0;
     const windVal = data.daily.wind_speed_10m_max[i];
     const cond = condText(data.daily.weather_code[i]);
 
     let summary = `${appState.city.name} hududida umumiy tahlilga ko‘ra havo ${cond.toLowerCase()} bo‘ladi. Harorat kechasi ${lo}°, kunduzi ${hi}° atrofida kuzatiladi.`;
-    if (rain > 0.2) summary += ` Kun davomida ${rain.toFixed(1)} mm yog‘ingarchilik kutilmoqda.`;
+    if (dProb > 0) summary += ` Yog‘ingarchilik ehtimoli ${dProb}%${rain > 0.1 ? ` (${rain.toFixed(1)} mm)` : ""}.`;
     if (windVal >= 22) summary += ` Shamol tezligi ${formatWind(windVal)} gacha kuchayishi mumkin.`;
 
     let advice = "Ob-havo qulay — kunlik rejalaringizni bemalol amalga oshirishingiz mumkin.";
-    if (rain >= 5) {
-      advice = "Kuchliroq yomg‘ir sababli soyabon va suv o‘tkazmaydigan ustki kiyim oling, yo‘llarda ehtiyot bo‘ling.";
-    } else if (rain > 0.2) {
-      advice = "Yengil yog‘ingarchilik ehtimoli bor — tashqariga chiqishda soyabon olib yurish tavsiya etiladi.";
+    if (rain >= 5 || dProb >= 75) {
+      advice = "Yuqori yog‘ingarchilik ehtimoli sababli soyabon va suv o‘tkazmaydigan ustki kiyim oling, yo‘llarda ehtiyot bo‘ling.";
+    } else if (rain > 0.2 || dProb >= 30) {
+      advice = "Yog‘ingarchilik ehtimoli bor — tashqariga chiqishda soyabon olib yurish tavsiya etiladi.";
     } else if (hi <= 4) {
       advice = "Havo salqin va sovuq — issiqroq kiyinish hamda ertalabki yo‘llarda ehtiyotkorlik tavsiya etiladi.";
     } else if (windVal >= 25) {
