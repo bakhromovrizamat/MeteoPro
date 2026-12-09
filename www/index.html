@@ -678,7 +678,7 @@
     box-shadow: 0 2px 6px rgba(15,23,42,0.08);
   }
 
-  /* DASTURCHI VA YORDAM KARTALARI (SOZLAMALAR ICHIDA) */
+  /* ZAMONAVIY VA IXCHAM BOG'LANISH KARTALARI */
   .dev-banner {
     background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
     color: #FFFFFF;
@@ -700,95 +700,81 @@
   .dev-banner h3 { font-size: 19px; font-weight: 800; }
   .dev-banner p { font-size: 13px; opacity: 0.94; margin-top: 5px; line-height: 1.45; }
 
-  .contact-card-pro {
+  .clean-contact-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    background: #F8FAFC;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    margin-top: 10px;
     border: 1.5px solid #E2E8F0;
-    border-radius: 17px;
-    padding: 12px 13px;
-    margin-top: 9px;
+    background: #F8FAFC;
     transition: transform 0.15s ease;
+    cursor: pointer;
   }
-  .contact-card-pro.clickable { cursor: pointer; }
-  .contact-card-pro.clickable:active { transform: scale(0.985); }
-  .contact-card-pro.tg-card {
+  .clean-contact-row:first-of-type { margin-top: 6px; }
+  .clean-contact-row:active { transform: scale(0.985); }
+  .clean-contact-row.tg-theme {
     background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
     border-color: #7DD3FC;
   }
-  .contact-card-pro.phone-card {
+  .clean-contact-row.call-theme {
     background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
     border-color: #86EFAC;
   }
-  .contact-left {
+  .cc-left {
     display: flex;
     align-items: center;
     gap: 12px;
     min-width: 0;
-    flex: 1;
-    text-decoration: none;
-    color: var(--text);
   }
-  .contact-ico {
-    width: 46px;
-    height: 46px;
-    border-radius: 15px;
+  .cc-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
     display: grid;
     place-items: center;
-    flex-shrink: 0;
     color: #FFFFFF;
+    flex-shrink: 0;
     box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
   }
-  .ico-tg { background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%); }
-  .ico-phone { background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%); }
-  .ico-gh { background: linear-gradient(135deg, #334155 0%, #0F172A 100%); }
-  .ico-loc { background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%); }
-
-  .contact-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
-  .contact-val {
-    font-size: 15px;
+  .cc-icon.tg { background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%); }
+  .cc-icon.call { background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%); }
+  .cc-name {
+    font-size: 16px;
     font-weight: 800;
-    color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: #0F172A;
     white-space: nowrap;
-    margin-top: 1px;
   }
-  .contact-sub-link {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #0284C7;
-    margin-top: 2px;
-  }
-  .contact-actions {
+  .cc-btns {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     flex-shrink: 0;
   }
-  .act-pill {
+  .cc-btn {
+    border: 1px solid #CBD5E1;
     background: #FFFFFF;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 11px;
-    font-size: 12px;
+    color: #0F172A;
+    border-radius: 11px;
+    padding: 9px 13px;
+    font-size: 13px;
     font-weight: 800;
-    color: var(--text);
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(15,23,42,0.05);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    white-space: nowrap;
   }
-  .act-pill.tg-btn {
+  .cc-btn.tg-fill {
     background: #0284C7;
-    color: #FFFFFF;
     border-color: #0284C7;
-  }
-  .act-pill.ph-btn {
-    background: #16A34A;
     color: #FFFFFF;
+  }
+  .cc-btn.call-fill {
+    background: #16A34A;
     border-color: #16A34A;
+    color: #FFFFFF;
   }
 
   .form-input, .form-textarea {
@@ -829,7 +815,7 @@
   }
   .faq-item.open .faq-a { display: block; }
 
-  /* ZAMONAVIY SUZUVCHI PASTKI MENYU (4 TA ASOSIY BO'LIM) */
+  /* PASTKI MENYU (4 TA ASOSIY BO'LIM) */
   .nav-bar {
     position: fixed;
     bottom: calc(env(safe-area-inset-bottom, 10px) + 10px);
@@ -1077,13 +1063,41 @@
     </div>
   </div>
 
-  <!-- 4. SOZLAMALAR (BILDIRISHNOMA, LOKATSIYA, BIRLIKLAR VA YORDAM ICHIDA) -->
+  <!-- 4. SOZLAMALAR -->
   <div id="scr-settings" class="screen">
     <div class="topbar">
       <div class="sec-title">Sozlamalar</div>
     </div>
 
-    <!-- 1-BO'LIM: BILDIRISHNOMALAR -->
+    <!-- 1-BO'LIM: TELEFON RUXSATLARI VA FONDA ISHLASH -->
+    <div class="set-section-label">Telefon ruxsatlari va fonda ishlash</div>
+    <div class="set-card">
+      <div class="set-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Ilova ruxsatlari
+      </div>
+      <div class="set-desc">
+        Joylashuv (GPS), kunlik bildirishnomalar va ilovaning fonda uzluksiz ishlashi uchun telefon ruxsatlarini faollashtiring.
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-lbl">Joylashuv (GPS) ruxsati</div>
+          <div class="set-row-sub" id="perm-gps-txt">Tekshirilmoqda...</div>
+        </div>
+        <button class="cc-btn tg-fill" onclick="requestGpsPermission()">Ruxsat berish</button>
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-lbl">Bildirishnoma ruxsati</div>
+          <div class="set-row-sub" id="perm-notif-txt">Tekshirilmoqda...</div>
+        </div>
+        <button class="cc-btn tg-fill" onclick="requestNotifPermission()">Ruxsat berish</button>
+      </div>
+    </div>
+
+    <!-- 2-BO'LIM: BILDIRISHNOMALAR -->
     <div class="set-section-label">Bildirishnomalar</div>
     <div class="set-card">
       <div class="set-title">
@@ -1093,7 +1107,7 @@
         Har kunlik ob-havo bildirishnomasi
       </div>
       <div class="set-desc">
-        Belgilangan vaqtda (masalan, har kuni ertalab soat 07:00 da) bugungi ob-havo va tavsiyalar haqida qisqacha bildirishnoma olasiz.
+        Belgilangan vaqtda (masalan, har kuni soat 07:00 da) bugungi ob-havo va tavsiyalar haqida bildirishnoma olasiz.
       </div>
       <div class="set-row">
         <div>
@@ -1112,12 +1126,12 @@
         </div>
         <input type="time" id="inp-notif-time" class="time-input" value="07:00" onchange="saveNotifTime(this.value)">
       </div>
-      <button class="action-btn soft" onclick="sendDailyWeatherNotification(true)">
+      <button class="action-btn soft" onclick="sendDailyWeatherNotification()">
         🔔 Hozir sinab ko‘rish (Test bildirishnoma)
       </button>
     </div>
 
-    <!-- 2-BO'LIM: JONLI LOKATSIYA (GPS) -->
+    <!-- 3-BO'LIM: JOYLASHUV VA GPS -->
     <div class="set-section-label">Joylashuv va GPS</div>
     <div class="set-card">
       <div class="set-title">
@@ -1125,9 +1139,6 @@
           <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/>
         </svg>
         Jonli lokatsiya (GPS)
-      </div>
-      <div class="set-desc">
-        Turgan joyingiz koordinatalari orqali eng yaqin tuman va aniq ob-havo prognozini avtomatik aniqlash.
       </div>
       <div class="set-row">
         <div>
@@ -1140,14 +1151,11 @@
         </label>
       </div>
       <button class="action-btn primary" onclick="detectLiveLocation(true)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
-          <path d="M12 21s-7-5.686-7-11a7 7 0 1 1 14 0c0 5.314-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
-        </svg>
-        Hozirgi joylashuvni aniqlash
+        📍 Hozirgi joylashuvni aniqlash
       </button>
     </div>
 
-    <!-- 3-BO'LIM: O'LCHOV BIRLIKLARI VA XARITA -->
+    <!-- 4-BO'LIM: KO'RINISH VA BIRLIKLAR -->
     <div class="set-section-label">Ko‘rinish va birliklar</div>
     <div class="set-card">
       <div class="set-title">
@@ -1178,30 +1186,60 @@
       </div>
     </div>
 
-    <!-- 4-BO'LIM: YORDAM VA DASTURCHI BILAN BOG'LANISH -->
+    <!-- 5-BO'LIM: YORDAM VA BOG'LANISH -->
     <div class="set-section-label">Yordam va bog‘lanish</div>
 
     <div class="dev-banner">
       <div class="dev-badge">DASTURCHI VA LOYIHA MUALLIFI</div>
       <h3>Bahromov Rizamat</h3>
-      <p>«Ob-havo — O‘zbekiston» ilovasi bo‘yicha savol, taklif yoki hamkorlik uchun quyidagi rasmiy manzillar orqali bevosita bog‘lanishingiz mumkin:</p>
+      <p>Ilova bo‘yicha savol, taklif yoki hamkorlik uchun quyidagi tugmalar orqali bevosita bog‘lanishingiz mumkin:</p>
     </div>
 
     <div class="set-card">
-      <div class="set-title">Bog‘lanish manzillari</div>
-      <div id="ui-contact-list"></div>
+      <div class="set-title">Bog‘lanish</div>
+
+      <!-- TELEGRAM (FAQAT IKONKA VA TELEGRAM YOZUVI) -->
+      <div class="clean-contact-row tg-theme" onclick="openTelegramProfile()">
+        <div class="cc-left">
+          <div class="cc-icon tg">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+          </div>
+          <div class="cc-name">Telegram</div>
+        </div>
+        <div class="cc-btns">
+          <button type="button" class="cc-btn tg-fill" onclick="event.stopPropagation(); openTelegramProfile()">Ochish</button>
+        </div>
+      </div>
+
+      <!-- QO'NG'IROQ VA NUSXA -->
+      <div class="clean-contact-row call-theme" onclick="callDeveloperPhone()">
+        <div class="cc-left">
+          <div class="cc-icon call">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <div class="cc-name">Telefon</div>
+        </div>
+        <div class="cc-btns">
+          <button type="button" class="cc-btn call-fill" onclick="event.stopPropagation(); callDeveloperPhone()">Qo‘ng‘iroq</button>
+          <button type="button" class="cc-btn" onclick="event.stopPropagation(); copyDeveloperPhone()">Nusxa</button>
+        </div>
+      </div>
     </div>
 
     <div class="set-card">
       <div class="set-title">Dasturchiga tezkor xabar yuborish</div>
-      <div class="set-desc">Xabaringizni yozing va tugmani bosing — Telegram ilovasi orqali <b>@rizomr</b> profilingizga to‘g‘ridan-to‘g‘ri ochiladi.</div>
+      <div class="set-desc">Savol yoki taklifingizni yozing — tugma bosilganda to‘g‘ridan-to‘g‘ri Telegram orqali yuboriladi.</div>
       <input type="text" id="fb-name" class="form-input" placeholder="Ismingiz">
       <textarea id="fb-msg" class="form-textarea" placeholder="Savol yoki taklifingizni yozing..."></textarea>
       <button class="action-btn tg-primary" onclick="sendFeedbackTelegram()">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
           <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
         </svg>
-        Telegram orqali yuborish (@rizomr)
+        Telegram orqali yuborish
       </button>
     </div>
 
@@ -1209,7 +1247,7 @@
       <div class="set-title">Ilovadan foydalanish qo‘llanmasi</div>
       <div class="faq-item open" onclick="this.classList.toggle('open')">
         <div class="faq-q"><span>1. Jonli lokatsiya qanday ishlaydi?</span><span>▾</span></div>
-        <div class="faq-a">Bosh sahifadagi nishon tugmasini yoki Sozlamalardagi «Hozirgi joylashuvni aniqlash» tugmasini bossangiz, telefon GPS orqali turgan joyingizni aniqlab, eng yaqin tuman va aniq koordinatalar bo‘yicha ob-havoni ko‘rsatadi.</div>
+        <div class="faq-a">Bosh sahifadagi nishon tugmasini yoki Sozlamalardagi «Hozirgi joylashuvni aniqlash» tugmasini bossangiz, telefon GPS orqali turgan joyingizni aniqlab, eng yaqin tuman bo‘yicha aniq ob-havoni ko‘rsatadi.</div>
       </div>
       <div class="faq-item" onclick="this.classList.toggle('open')">
         <div class="faq-q"><span>2. Har kuni soat 07:00 da bildirishnoma qanday olinadi?</span><span>▾</span></div>
@@ -1226,7 +1264,7 @@
     </div>
   </div>
 
-  <!-- ZAMONAVIY SUZUVCHI PASTKI MENYU (4 TA ASOSIY BO'LIM) -->
+  <!-- PASTKI MENYU (4 TA ASOSIY BO'LIM) -->
   <nav class="nav-bar">
     <button class="nav-btn active" data-tab="weather" onclick="goTab('weather', this)">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -1271,27 +1309,20 @@
 </div>
 
 <script>
-/* DASTURCHI RASMIY BOG'LANISH MANZILLARI */
-const DEVELOPER_CONTACTS = {
-  telegramUser: "rizomr",
-  telegramUrl: "https://t.me/rizomr",
-  phone: "+998 77 082 15 14",
-  phoneHref: "tel:+998770821514",
-  github: "github.com/bakhromovrizamat",
-  githubUrl: "https://github.com/bakhromovrizamat",
-  location: "O‘zbekiston, Qoraqalpog‘iston / Qashqadaryo"
-};
+/* MAXFIY BOG'LANISH MA'LUMOTLARI (EKRANDA OCHIQ KO'RINMAYDI) */
+const DEV_TELEGRAM = "rizomr";
+const DEV_PHONE = "+998770821514";
+const DEV_PHONE_DISPLAY = "+998 77 082 15 14";
 
-/* TELEGRAM PROFILINI REAL OCHISH (ILOVA + BRAUZER FALLBACK) */
-function openTelegramProfile(username = DEVELOPER_CONTACTS.telegramUser, text = "") {
-  const cleanUser = String(username).replace(/^@/, "").trim();
+/* TELEGRAM PROFILINI REAL OCHISH */
+function openTelegramProfile(text = "") {
   const encoded = text ? encodeURIComponent(text) : "";
   const tgDeepLink = encoded
-    ? `tg://resolve?domain=${cleanUser}&text=${encoded}`
-    : `tg://resolve?domain=${cleanUser}`;
+    ? `tg://resolve?domain=${DEV_TELEGRAM}&text=${encoded}`
+    : `tg://resolve?domain=${DEV_TELEGRAM}`;
   const webLink = encoded
-    ? `https://t.me/${cleanUser}?text=${encoded}`
-    : `https://t.me/${cleanUser}`;
+    ? `https://t.me/${DEV_TELEGRAM}?text=${encoded}`
+    : `https://t.me/${DEV_TELEGRAM}`;
 
   let appOpened = false;
   const onLeave = () => { appOpened = true; };
@@ -1310,11 +1341,36 @@ function openTelegramProfile(username = DEVELOPER_CONTACTS.telegramUser, text = 
   }, 750);
 }
 
+function callDeveloperPhone() {
+  window.location.href = `tel:${DEV_PHONE}`;
+}
+
+function copyDeveloperPhone() {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(DEV_PHONE_DISPLAY).then(() => {
+      showToastMsg("Telefon raqam nusxalandi");
+    });
+  } else {
+    showToastMsg(DEV_PHONE_DISPLAY);
+  }
+}
+
+function sendFeedbackTelegram() {
+  const name = document.getElementById("fb-name").value.trim() || "Foydalanuvchi";
+  const msg = document.getElementById("fb-msg").value.trim();
+  if (!msg) {
+    showToastMsg("Avval savol yoki taklifingizni yozing");
+    return;
+  }
+  const fullText = `Assalomu alaykum Rizamat! Ob-havo ilovasidan xabar:\nIsmi: ${name}\nXabar: ${msg}`;
+  openTelegramProfile(fullText);
+}
+
 /* KIRISH EKRANI */
 setTimeout(() => {
   const sp = document.getElementById("splash-screen");
   if (sp) sp.classList.add("hide");
-}, 2000);
+}, 1900);
 
 const UZ_MAP_SHAPES = {
   "Qoraqalpog‘iston": {
@@ -1531,6 +1587,83 @@ function showToastMsg(text, ms = 2200) {
   box.classList.add("show");
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => box.classList.remove("show"), ms);
+}
+
+/* RUXSATLAR HOLATINI TEKSHIRISH VA SO'RASH (CAPACITOR + WEB) */
+async function checkPermissionsStatus() {
+  const gpsTxt = document.getElementById("perm-gps-txt");
+  const notifTxt = document.getElementById("perm-notif-txt");
+
+  // 1. GPS holati
+  try {
+    const capGeo = window.Capacitor?.Plugins?.Geolocation;
+    if (capGeo && capGeo.checkPermissions) {
+      const st = await capGeo.checkPermissions();
+      const granted = st.location === "granted" || st.coarseLocation === "granted";
+      if (gpsTxt) {
+        gpsTxt.textContent = granted ? "Holat: Ruxsat berilgan ✓" : "Holat: Ruxsat berilmagan";
+        gpsTxt.style.color = granted ? "#10B981" : "#EF4444";
+      }
+    } else if (navigator.permissions) {
+      const res = await navigator.permissions.query({ name: "geolocation" });
+      if (gpsTxt) {
+        gpsTxt.textContent = res.state === "granted" ? "Holat: Ruxsat berilgan ✓" : "Holat: So‘ralmagan yoki o‘chiq";
+        gpsTxt.style.color = res.state === "granted" ? "#10B981" : "var(--muted)";
+      }
+    }
+  } catch (e) {}
+
+  // 2. Bildirishnoma holati
+  try {
+    const capLN = window.Capacitor?.Plugins?.LocalNotifications;
+    if (capLN && capLN.checkPermissions) {
+      const st = await capLN.checkPermissions();
+      const granted = st.display === "granted";
+      if (notifTxt) {
+        notifTxt.textContent = granted ? "Holat: Ruxsat berilgan ✓" : "Holat: Ruxsat berilmagan";
+        notifTxt.style.color = granted ? "#10B981" : "#EF4444";
+      }
+    } else if ("Notification" in window) {
+      const granted = Notification.permission === "granted";
+      if (notifTxt) {
+        notifTxt.textContent = granted ? "Holat: Ruxsat berilgan ✓" : "Holat: So‘ralmagan yoki o‘chiq";
+        notifTxt.style.color = granted ? "#10B981" : "var(--muted)";
+      }
+    }
+  } catch (e) {}
+}
+
+async function requestGpsPermission() {
+  try {
+    const capGeo = window.Capacitor?.Plugins?.Geolocation;
+    if (capGeo && capGeo.requestPermissions) {
+      await capGeo.requestPermissions();
+    }
+  } catch (e) {}
+  detectLiveLocation(true);
+  setTimeout(checkPermissionsStatus, 1200);
+}
+
+async function requestNotifPermission() {
+  try {
+    const capLN = window.Capacitor?.Plugins?.LocalNotifications;
+    if (capLN && capLN.requestPermissions) {
+      const res = await capLN.requestPermissions();
+      if (res.display === "granted") {
+        showToastMsg("Bildirishnomalarga ruxsat berildi ✓");
+      }
+    } else if ("Notification" in window) {
+      const p = await Notification.requestPermission();
+      if (p === "granted") {
+        showToastMsg("Bildirishnomalarga ruxsat berildi ✓");
+      } else {
+        showToastMsg("Telefon sozlamalaridan bildirishnomani yoqing", 3000);
+      }
+    }
+  } catch (e) {
+    showToastMsg("Telefon sozlamalaridan bildirishnomani yoqing", 3000);
+  }
+  setTimeout(checkPermissionsStatus, 600);
 }
 
 /* JONLI ANIMATSIYALI OB-HAVO IKONKALARI */
@@ -2033,42 +2166,61 @@ function findNearestDistrict(lat, lon) {
   return { district: best, distanceKm: bestDist };
 }
 
-function detectLiveLocation(userInitiated = false) {
+function applyCoordsLocation(lat, lon, userInitiated) {
+  const { district } = findNearestDistrict(lat, lon);
+  appState.isLiveGps = true;
+  appState.liveCoords = { lat, lon };
+  appState.city = {
+    name: district.name,
+    region: district.region,
+    lat: lat,
+    lon: lon
+  };
+
+  document.getElementById("btn-gps-top")?.classList.add("gps-active");
+  const gpsStatusEl = document.getElementById("ui-gps-status");
+  if (gpsStatusEl) gpsStatusEl.textContent = `Faol: ${district.name}`;
+
+  checkPermissionsStatus();
+  loadForecast(userInitiated);
+}
+
+async function detectLiveLocation(userInitiated = false) {
+  if (userInitiated) showToastMsg("Jonli joylashuv aniqlanmoqda...");
+
+  // Capacitor Geolocation mavjud bo'lsa avval undan foydalanish
+  try {
+    const capGeo = window.Capacitor?.Plugins?.Geolocation;
+    if (capGeo && capGeo.getCurrentPosition) {
+      await capGeo.requestPermissions();
+      const pos = await capGeo.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
+      applyCoordsLocation(
+        Number(pos.coords.latitude.toFixed(4)),
+        Number(pos.coords.longitude.toFixed(4)),
+        userInitiated
+      );
+      return;
+    }
+  } catch (e) {}
+
   if (!navigator.geolocation) {
     if (userInitiated) showToastMsg("Qurilmada GPS qo‘llab-quvvatlanmaydi");
     return;
   }
-  if (userInitiated) showToastMsg("Jonli joylashuv aniqlanmoqda...");
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      const lat = Number(pos.coords.latitude.toFixed(4));
-      const lon = Number(pos.coords.longitude.toFixed(4));
-      const { district } = findNearestDistrict(lat, lon);
-
-      appState.isLiveGps = true;
-      appState.liveCoords = { lat, lon };
-      appState.city = {
-        name: district.name,
-        region: district.region,
-        lat: lat,
-        lon: lon
-      };
-
-      const topGpsBtn = document.getElementById("btn-gps-top");
-      if (topGpsBtn) topGpsBtn.classList.add("gps-active");
-
-      const gpsStatusEl = document.getElementById("ui-gps-status");
-      if (gpsStatusEl) {
-        gpsStatusEl.textContent = `Faol: ${district.name} (${lat}, ${lon})`;
-      }
-
-      loadForecast(userInitiated);
+      applyCoordsLocation(
+        Number(pos.coords.latitude.toFixed(4)),
+        Number(pos.coords.longitude.toFixed(4)),
+        userInitiated
+      );
     },
     () => {
       if (userInitiated) {
-        showToastMsg("Joylashuvga ruxsat berilmadi — telefonda GPSni yoqing", 3200);
+        showToastMsg("Telefon sozlamalaridan Joylashuv (GPS) ruxsatini yoqing", 3200);
       }
+      checkPermissionsStatus();
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
   );
@@ -2112,27 +2264,55 @@ function toggleAutoGps(enabled) {
   }
 }
 
+async function scheduleNativeDailyNotification() {
+  try {
+    const capLN = window.Capacitor?.Plugins?.LocalNotifications;
+    if (!capLN) return;
+    await capLN.requestPermissions();
+    await capLN.cancel({ notifications: [{ id: 7001 }] });
+
+    if (!appState.prefs.dailyNotif) return;
+
+    const [hh, mm] = (appState.prefs.notifTime || "07:00").split(":").map(Number);
+    await capLN.schedule({
+      notifications: [{
+        id: 7001,
+        title: `🌤 Kunlik ob-havo — ${appState.city.name}`,
+        body: buildDailySummaryText(),
+        schedule: {
+          on: { hour: hh, minute: mm },
+          repeats: true,
+          allowWhileIdle: true
+        }
+      }]
+    });
+  } catch (e) {}
+}
+
 async function toggleDailyNotif(enabled) {
   appState.prefs.dailyNotif = enabled;
   savePrefs();
   updateSettingsUI();
 
   if (enabled) {
-    if ("Notification" in window && Notification.permission === "default") {
-      try { await Notification.requestPermission(); } catch (e) {}
-    }
+    await requestNotifPermission();
+    await scheduleNativeDailyNotification();
     showToastMsg(`Kunlik bildirishnoma soat ${appState.prefs.notifTime} ga sozlandi`);
   } else {
+    await scheduleNativeDailyNotification();
     showToastMsg("Kunlik bildirishnoma o‘chirildi");
   }
 }
 
-function saveNotifTime(val) {
+async function saveNotifTime(val) {
   if (!val) return;
   appState.prefs.notifTime = val;
   appState.prefs.lastNotifDate = "";
   savePrefs();
   updateSettingsUI();
+  if (appState.prefs.dailyNotif) {
+    await scheduleNativeDailyNotification();
+  }
   showToastMsg(`Bildirishnoma vaqti ${val} ga saqlandi`);
 }
 
@@ -2182,7 +2362,7 @@ async function sendDailyWeatherNotification() {
           title,
           body,
           id: Math.floor(Date.now() % 100000),
-          schedule: { at: new Date(Date.now() + 800) }
+          schedule: { at: new Date(Date.now() + 800), allowWhileIdle: true }
         }]
       });
     }
@@ -2218,102 +2398,7 @@ function toggleRadarAnim(val) {
   }
 }
 
-/* YORDAM VA BOG'LANISH RO'YXATINI CHIZISH (@rizomr PROFILI VA +998 77 082 15 14) */
-function renderContactList() {
-  const wrap = document.getElementById("ui-contact-list");
-  if (!wrap) return;
-
-  const tgIconSVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-  </svg>`;
-
-  const phoneIconSVG = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-  </svg>`;
-
-  const ghIconSVG = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
-  </svg>`;
-
-  const locIconSVG = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 21s-7-5.686-7-11a7 7 0 1 1 14 0c0 5.314-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
-  </svg>`;
-
-  wrap.innerHTML = `
-    <div class="contact-card-pro tg-card clickable" onclick="openTelegramProfile('${DEVELOPER_CONTACTS.telegramUser}')">
-      <div class="contact-left">
-        <div class="contact-ico ico-tg">${tgIconSVG}</div>
-        <div style="min-width:0;">
-          <div class="contact-lbl">Telegram profil</div>
-          <div class="contact-val">@${DEVELOPER_CONTACTS.telegramUser}</div>
-          <div class="contact-sub-link">t.me/${DEVELOPER_CONTACTS.telegramUser}</div>
-        </div>
-      </div>
-      <div class="contact-actions">
-        <button type="button" class="act-pill tg-btn" onclick="event.stopPropagation(); openTelegramProfile('${DEVELOPER_CONTACTS.telegramUser}')">Profilni ochish</button>
-        <button type="button" class="act-pill" onclick="event.stopPropagation(); copyTextVal('@${DEVELOPER_CONTACTS.telegramUser}')">Nusxa</button>
-      </div>
-    </div>
-
-    <div class="contact-card-pro phone-card clickable" onclick="window.location.href='${DEVELOPER_CONTACTS.phoneHref}'">
-      <a href="${DEVELOPER_CONTACTS.phoneHref}" class="contact-left" onclick="event.stopPropagation()">
-        <div class="contact-ico ico-phone">${phoneIconSVG}</div>
-        <div style="min-width:0;">
-          <div class="contact-lbl">Telefon raqam</div>
-          <div class="contact-val">${DEVELOPER_CONTACTS.phone}</div>
-        </div>
-      </a>
-      <div class="contact-actions">
-        <a href="${DEVELOPER_CONTACTS.phoneHref}" class="act-pill ph-btn" onclick="event.stopPropagation()">Qo‘ng‘iroq</a>
-        <button type="button" class="act-pill" onclick="event.stopPropagation(); copyTextVal('${DEVELOPER_CONTACTS.phone}')">Nusxa</button>
-      </div>
-    </div>
-
-    <div class="contact-card-pro">
-      <a href="${DEVELOPER_CONTACTS.githubUrl}" target="_blank" rel="noopener" class="contact-left">
-        <div class="contact-ico ico-gh">${ghIconSVG}</div>
-        <div style="min-width:0;">
-          <div class="contact-lbl">GitHub sahifasi</div>
-          <div class="contact-val">${DEVELOPER_CONTACTS.github}</div>
-        </div>
-      </a>
-      <div class="contact-actions">
-        <button type="button" class="act-pill" onclick="copyTextVal('${DEVELOPER_CONTACTS.githubUrl}')">Nusxa</button>
-      </div>
-    </div>
-
-    <div class="contact-card-pro">
-      <div class="contact-left">
-        <div class="contact-ico ico-loc">${locIconSVG}</div>
-        <div style="min-width:0;">
-          <div class="contact-lbl">Hudud</div>
-          <div class="contact-val">${DEVELOPER_CONTACTS.location}</div>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function copyTextVal(txt) {
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(txt).then(() => showToastMsg(`Nusxalandi: ${txt}`));
-  } else {
-    showToastMsg(txt);
-  }
-}
-
-function sendFeedbackTelegram() {
-  const name = document.getElementById("fb-name").value.trim() || "Foydalanuvchi";
-  const msg = document.getElementById("fb-msg").value.trim();
-  if (!msg) {
-    showToastMsg("Avval savol yoki taklifingizni yozing");
-    return;
-  }
-  const fullText = `Assalomu alaykum Rizamat! Ob-havo ilovasidan xabar:\nIsmi: ${name}\nXabar: ${msg}`;
-  openTelegramProfile(DEVELOPER_CONTACTS.telegramUser, fullText);
-}
-
-/* XARITA RANGLARI: YOMG'IR (OCH->TO'Q YASHIL), QOR (OCH->TO'Q KO'K), MOMAQALDIROQ */
+/* XARITA RANGLARI VA CHIZISH */
 function getPrecipFillColor(mm, code, tMax) {
   if (!mm || mm <= 0.05) return "#FFFFFF";
   const isSnow = (code >= 71 && code <= 77) || (tMax <= 1.2);
@@ -2421,7 +2506,6 @@ function drawUzMap() {
     }
   });
 
-  /* NAM HAVO OQIMI CHIZIQLARI */
   if (appState.prefs.radarAnim !== false) {
     ctx.save();
     for (let s = 0; s < 7; s++) {
@@ -2443,7 +2527,6 @@ function drawUzMap() {
     ctx.restore();
   }
 
-  /* YOMG'IR, QOR VA MOMAQALDIROQ JONLI RADAR EFFEKTLARI */
   Object.entries(UZ_MAP_SHAPES).forEach(([regName, shape]) => {
     const regData = appState.regionalDaily[regName];
     const mm = regData && regData.precipitation_sum ? (regData.precipitation_sum[dayIdx] || 0) : 0;
@@ -2539,7 +2622,6 @@ function drawUzMap() {
     });
   }
 
-  /* JONLI GPS NUQTASINI XARITADA KO'RSATISH */
   if (appState.isLiveGps && appState.liveCoords) {
     const [gx, gy] = geoToMap800(appState.liveCoords.lon, appState.liveCoords.lat);
     const [px, py] = mapPt(gx, gy, W, H);
@@ -2608,7 +2690,6 @@ function handleMapTap(clientX, clientY) {
     }
   }
 
-  /* Agar tuman topilmasa, bosilgan viloyat hududini aniqlash */
   if (!closest) {
     for (const [regName, shape] of Object.entries(UZ_MAP_SHAPES)) {
       const hit = shape.polys.some(poly => {
@@ -2718,6 +2799,9 @@ function goTab(id, el) {
     drawUzMap();
     startMapLoop();
   }
+  if (id === "settings") {
+    checkPermissionsStatus();
+  }
 }
 
 function renderCityList(query = "") {
@@ -2796,7 +2880,7 @@ document.addEventListener("visibilitychange", () => {
 
 /* ILOVA ISHGA TUSHISHI */
 updateSettingsUI();
-renderContactList();
+checkPermissionsStatus();
 if (appState.data) renderUI();
 if (appState.prefs.autoGps) {
   detectLiveLocation(false);
