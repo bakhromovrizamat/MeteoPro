@@ -1,5 +1,6 @@
 {
-  "appId": "uz.meteopro.app",
+  "appId": "com.meteopro.app",
   "appName": "MeteoPro",
-  "webDir": "www"
+  "webDir": "www",
+  "backgroundColor": "#0f172a"
 }

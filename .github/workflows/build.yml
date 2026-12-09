@@ -29,9 +29,54 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Kalit, versiya va imzoni sozlash
+      - name: Ilova ikonkasini (ko'k quyosh va bulut) yaratish
         run: |
-          cp obhavo.jks android/app/obhavo.jks
+          python3 -m pip install -q pillow
+          python3 - << 'EOF'
+          import os, shutil
+          from PIL import Image, ImageDraw
+
+          anydpi = "android/app/src/main/res/mipmap-anydpi-v26"
+          if os.path.exists(anydpi):
+              shutil.rmtree(anydpi)
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          for folder, sz in sizes.items():
+              S = sz * 4
+              img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+              draw = ImageDraw.Draw(img)
+
+              # Ko'k fon
+              draw.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill=(29, 78, 216, 255))
+
+              # Sariq quyosh
+              sr = int(S * 0.19)
+              scx, scy = int(S * 0.62), int(S * 0.38)
+              draw.ellipse([scx - sr, scy - sr, scx + sr, scy + sr], fill=(250, 204, 21, 255))
+
+              # Oq bulut
+              white = (255, 255, 255, 255)
+              draw.ellipse([int(S * 0.20), int(S * 0.44), int(S * 0.48), int(S * 0.72)], fill=white)
+              draw.ellipse([int(S * 0.34), int(S * 0.36), int(S * 0.66), int(S * 0.68)], fill=white)
+              draw.ellipse([int(S * 0.52), int(S * 0.46), int(S * 0.78), int(S * 0.72)], fill=white)
+              draw.rounded_rectangle([int(S * 0.24), int(S * 0.54), int(S * 0.74), int(S * 0.72)], radius=int(S * 0.09), fill=white)
+
+              out = img.resize((sz, sz), Image.Resampling.LANCZOS)
+              out_dir = f"android/app/src/main/res/{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              out.save(os.path.join(out_dir, "ic_launcher.png"))
+              out.save(os.path.join(out_dir, "ic_launcher_round.png"))
+          EOF
+
+      - name: Versiya raqamini yangilash
+        run: |
           export VER_CODE=$((10 + ${{ github.run_number }}))
           export VER_NAME="1.0.${{ github.run_number }}"
           node -e '
@@ -40,23 +85,44 @@ jobs:
           let s = fs.readFileSync(p, "utf8");
           s = s.replace(/versionCode\s+\d+/, "versionCode " + process.env.VER_CODE);
           s = s.replace(/versionName\s+"[^"]*"/, "versionName \"" + process.env.VER_NAME + "\"");
-          const sc = "signingConfigs {\n        release {\n            storeFile file(\"obhavo.jks\")\n            storePassword \"123456\"\n            keyAlias \"obhavo\"\n            keyPassword \"123456\"\n        }\n    }\n    buildTypes {";
-          if (s.indexOf("signingConfigs") === -1 && s.indexOf("buildTypes {") !== -1) {
-            s = s.replace("buildTypes {", sc);
-          }
-          s = s.replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/, "$1\n            signingConfig signingConfigs.release");
           fs.writeFileSync(p, s, "utf8");
           '
 
-      - name: Imzolangan Release APK yig'ish
-        working-directory: android
+      - name: Release APK yig'ish va obhavo.jks bilan imzolash
         run: |
+          cd android
           chmod +x gradlew
           ./gradlew assembleRelease
-          ls -lh app/build/outputs/apk/release/
+          cd ..
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          RAW_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          "$BUILD_TOOLS/zipalign" -f -v 4 "$RAW_APK" aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks obhavo.jks \
+            --ks-key-alias obhavo \
+            --ks-pass pass:123456 \
+            --key-pass pass:123456 \
+            --out app-release.apk \
+            aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs app-release.apk
 
       - name: Tayyor APK ni yuklash
         uses: actions/upload-artifact@v4
         with:
-          name: MeteoPro-v1.0.${{ github.run_number }}
-          path: android/app/build/outputs/apk/release/app-release.apk
+          name: MeteoPro-APK-v1.0.${{ github.run_number }}
+          path: app-release.apk
+      - name: APK faylni Telegramga yuborish
+        if: success()
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          APK_PATH=$(find . -path "./node_modules" -prune -o -name "*.apk" -print | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "APK fayl topilmadi!"
+            exit 1
+          fi
+          curl -f -sS -F document=@"$APK_PATH" \
+               -F chat_id="$CHAT_ID" \
+               -F caption="🌤 Ob-havo — yangi APK tayyor!%0A📝 O'zgarish: ${{ github.event.head_commit.message }}" \
+               "https://api.telegram.org/bot$BOT_TOKEN/sendDocument"
