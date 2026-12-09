@@ -173,38 +173,6 @@
   }
   @keyframes rot { to { transform: rotate(360deg); } }
 
-  /* Ilova ichidagi kunlik bildirishnoma */
-  #inapp-notif {
-    position: fixed;
-    top: calc(env(safe-area-inset-top, 10px) + 8px);
-    left: 12px;
-    right: 12px;
-    background: #0F172A;
-    color: #FFFFFF;
-    border-radius: 16px;
-    padding: 12px 14px;
-    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.32);
-    z-index: 9998;
-    transform: translateY(-160%);
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    border: 1px solid rgba(255,255,255,0.14);
-  }
-  #inapp-notif.show { transform: translateY(0); }
-  .ian-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 800;
-    color: #38BDF8;
-    margin-bottom: 3px;
-  }
-  .ian-body {
-    font-size: 12px;
-    line-height: 1.4;
-    color: #F1F5F9;
-  }
-
   .screen {
     flex: 1;
     overflow-y: auto;
@@ -221,11 +189,6 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  .topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
   .pill {
     background: var(--card);
     border: 1px solid var(--border);
@@ -239,7 +202,7 @@
     gap: 6px;
     box-shadow: 0 2px 5px rgba(15,23,42,0.03);
     cursor: pointer;
-    max-width: 205px;
+    max-width: 230px;
   }
   .pill span {
     overflow: hidden;
@@ -257,10 +220,6 @@
     cursor: pointer;
     box-shadow: 0 2px 5px rgba(15,23,42,0.03);
     flex-shrink: 0;
-  }
-  .circle-btn.gps-active {
-    background: #DBEAFE;
-    border-color: #3B82F6;
   }
 
   .hero { text-align: center; padding: 4px 0 12px; }
@@ -626,16 +585,6 @@
   input:checked + .slider-sw { background-color: var(--accent); }
   input:checked + .slider-sw:before { transform: translateX(18px); }
 
-  .time-input {
-    background: var(--card-soft);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--text);
-    outline: none;
-  }
   .action-btn {
     width: 100%;
     border: none;
@@ -652,9 +601,7 @@
     transition: transform 0.15s ease;
   }
   .action-btn:active { transform: scale(0.98); }
-  .action-btn.primary { background: var(--accent); color: #FFFFFF; }
   .action-btn.tg-primary { background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%); color: #FFFFFF; }
-  .action-btn.soft { background: var(--accent-soft); color: var(--accent); }
 
   .seg-group {
     display: flex;
@@ -929,15 +876,6 @@
 <div id="app">
   <div id="ptr-box"><div class="spin"></div><span id="ptr-msg">Yangilanmoqda...</span></div>
 
-  <!-- ILOVA ICHIDAGI KUNLIK BILDIRISHNOMA -->
-  <div id="inapp-notif" onclick="this.classList.remove('show')">
-    <div class="ian-head">
-      <span id="ian-title">🌤 Kunlik ob-havo ma’lumoti</span>
-      <span style="font-size:10.5px; color:#94A3B8;">Yopish ✕</span>
-    </div>
-    <div class="ian-body" id="ian-body"></div>
-  </div>
-
   <!-- 1. OB-HAVO -->
   <div id="scr-weather" class="screen active">
     <div class="topbar">
@@ -950,18 +888,11 @@
           <polyline points="6 9 12 15 18 9"/>
         </svg>
       </button>
-      <div class="topbar-actions">
-        <button class="circle-btn" id="btn-gps-top" onclick="detectLiveLocation(true)" aria-label="Jonli lokatsiya" title="Jonli lokatsiyani aniqlash">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/>
-          </svg>
-        </button>
-        <button class="circle-btn" onclick="loadForecast(true)" aria-label="Yangilash" title="Yangilash">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
-          </svg>
-        </button>
-      </div>
+      <button class="circle-btn" onclick="loadForecast(true)" aria-label="Yangilash" title="Yangilash">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
     </div>
 
     <div class="hero">
@@ -1075,96 +1006,7 @@
       <div class="sec-title">Sozlamalar</div>
     </div>
 
-    <!-- 1-BO'LIM: TELEFON RUXSATLARI VA FONDA ISHLASH -->
-    <div class="set-section-label">Telefon ruxsatlari va fonda ishlash</div>
-    <div class="set-card">
-      <div class="set-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        </svg>
-        Ilova ruxsatlari
-      </div>
-      <div class="set-desc">
-        Joylashuv (GPS), kunlik bildirishnomalar va ilovaning fonda uzluksiz ishlashi uchun telefon ruxsatlarini faollashtiring.
-      </div>
-      <div class="set-row">
-        <div style="min-width:0; flex:1;">
-          <div class="set-row-lbl">Joylashuv (GPS) ruxsati</div>
-          <div class="set-row-sub" id="perm-gps-txt">Tekshirilmoqda...</div>
-        </div>
-        <button class="cc-btn tg-fill" onclick="requestGpsPermission()">Ruxsat berish</button>
-      </div>
-      <div class="set-row">
-        <div style="min-width:0; flex:1;">
-          <div class="set-row-lbl">Bildirishnoma ruxsati</div>
-          <div class="set-row-sub" id="perm-notif-txt">Tekshirilmoqda...</div>
-        </div>
-        <button class="cc-btn tg-fill" onclick="requestNotifPermission()">Ruxsat berish</button>
-      </div>
-      <button class="action-btn soft" onclick="requestAllSystemPermissions()">
-        🛡️ Barcha ruxsatlarni tizimdan so‘rash
-      </button>
-    </div>
-
-    <!-- 2-BO'LIM: BILDIRISHNOMALAR -->
-    <div class="set-section-label">Bildirishnomalar</div>
-    <div class="set-card">
-      <div class="set-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-        </svg>
-        Har kunlik ob-havo bildirishnomasi
-      </div>
-      <div class="set-desc">
-        Belgilangan vaqtda (masalan, har kuni soat 07:00 da) bugungi ob-havo va tavsiyalar haqida bildirishnoma olasiz.
-      </div>
-      <div class="set-row">
-        <div style="min-width:0; flex:1;">
-          <div class="set-row-lbl">Kunlik bildirishnomani yoqish</div>
-          <div class="set-row-sub" id="ui-notif-perm">Holat: O‘chirilgan</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="sw-daily-notif" onchange="toggleDailyNotif(this.checked)">
-          <span class="slider-sw"></span>
-        </label>
-      </div>
-      <div class="set-row">
-        <div style="min-width:0; flex:1;">
-          <div class="set-row-lbl">Bildirishnoma vaqti</div>
-          <div class="set-row-sub">Har kuni shu soatda yuboriladi</div>
-        </div>
-        <input type="time" id="inp-notif-time" class="time-input" value="07:00" onchange="saveNotifTime(this.value)">
-      </div>
-      <button class="action-btn soft" onclick="sendDailyWeatherNotification()">
-        🔔 Hozir sinab ko‘rish (Test bildirishnoma)
-      </button>
-    </div>
-
-    <!-- 3-BO'LIM: JOYLASHUV VA GPS -->
-    <div class="set-section-label">Joylashuv va GPS</div>
-    <div class="set-card">
-      <div class="set-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round">
-          <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/>
-        </svg>
-        Jonli lokatsiya (GPS)
-      </div>
-      <div class="set-row">
-        <div style="min-width:0; flex:1;">
-          <div class="set-row-lbl">Avtomatik jonli lokatsiya</div>
-          <div class="set-row-sub" id="ui-gps-status">Holat: Qo‘lda tanlangan hudud</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="sw-auto-gps" onchange="toggleAutoGps(this.checked)">
-          <span class="slider-sw"></span>
-        </label>
-      </div>
-      <button class="action-btn primary" onclick="detectLiveLocation(true)">
-        📍 Hozirgi joylashuvni aniqlash
-      </button>
-    </div>
-
-    <!-- 4-BO'LIM: KO'RINISH VA BIRLIKLAR -->
+    <!-- 1-BO'LIM: KO'RINISH VA BIRLIKLAR -->
     <div class="set-section-label">Ko‘rinish va birliklar</div>
     <div class="set-card">
       <div class="set-title">
@@ -1195,7 +1037,7 @@
       </div>
     </div>
 
-    <!-- 5-BO'LIM: YORDAM VA BOG'LANISH -->
+    <!-- 2-BO'LIM: YORDAM VA BOG'LANISH -->
     <div class="set-section-label">Yordam va bog‘lanish</div>
 
     <div class="dev-banner">
@@ -1222,7 +1064,7 @@
         </div>
       </div>
 
-      <!-- QO'NG'IROQ VA NUSXA (USTMA-UST TUSHMAYDI) -->
+      <!-- QO'NG'IROQ VA NUSXA -->
       <div class="clean-contact-row call-theme" onclick="callDeveloperPhone()">
         <div class="cc-left">
           <div class="cc-icon call">
@@ -1255,19 +1097,15 @@
     <div class="set-card">
       <div class="set-title">Ilovadan foydalanish qo‘llanmasi</div>
       <div class="faq-item open" onclick="this.classList.toggle('open')">
-        <div class="faq-q"><span>1. Jonli lokatsiya qanday ishlaydi?</span><span>▾</span></div>
-        <div class="faq-a">Bosh sahifadagi nishon tugmasini yoki Sozlamalardagi «Hozirgi joylashuvni aniqlash» tugmasini bossangiz, telefon GPS orqali turgan joyingizni aniqlab, eng yaqin tuman bo‘yicha aniq ob-havoni ko‘rsatadi.</div>
+        <div class="faq-q"><span>1. Tuman yoki shaharni qanday tanlash mumkin?</span><span>▾</span></div>
+        <div class="faq-a">Bosh sahifaning yuqori chap burchagidagi hudud nomini bosing va O‘zbekistonning 68 ta tumani hamda shaharlaridan birini tanlang yoki Xarita bo‘limidan ustiga bosing.</div>
       </div>
       <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-q"><span>2. Har kuni soat 07:00 da bildirishnoma qanday olinadi?</span><span>▾</span></div>
-        <div class="faq-a">Sozlamalarning yuqori qismidagi «Kunlik bildirishnomani yoqish» tugmasini faollashtiring va o‘zingizga qulay vaqtni (masalan, 07:00 ni) belgilang.</div>
-      </div>
-      <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-q"><span>3. Xaritadagi ranglar va chiziqlar nimani anglatadi?</span><span>▾</span></div>
+        <div class="faq-q"><span>2. Xaritadagi ranglar va chiziqlar nimani anglatadi?</span><span>▾</span></div>
         <div class="faq-a">Ochiq yashildan to‘q yashilgacha — yomg‘ir darajasini, ochiq ko‘kdan to‘q ko‘kgacha — qor yog‘ishini, chaqmoq belgisi — momaqaldiroqni, harakatlanuvchi oq chiziqlar esa nam havo oqimi yo‘nalishini bildiradi.</div>
       </div>
       <div class="faq-item" onclick="this.classList.toggle('open')">
-        <div class="faq-q"><span>4. Ob-havo ma’lumotlari qayerdan olinadi?</span><span>▾</span></div>
+        <div class="faq-q"><span>3. Ob-havo ma’lumotlari qayerdan olinadi?</span><span>▾</span></div>
         <div class="faq-a">Ilova 3 ta xalqaro meteorologik model (ECMWF, ICON va GFS) ma’lumotlarini birlashtirib, eng aniq umumiy prognozni hisoblaydi.</div>
       </div>
     </div>
@@ -1308,9 +1146,6 @@
   <div class="modal" id="city-modal" onclick="if(event.target===this) closeModal()">
     <div class="sheet">
       <div class="sec-title" style="margin-bottom:8px;">Tuman yoki shaharni tanlang</div>
-      <button class="action-btn soft" style="margin-top:0; margin-bottom:8px;" onclick="closeModal(); detectLiveLocation(true);">
-        📍 Mening jonli joylashuvimni aniqlash (GPS)
-      </button>
       <input type="text" id="city-search-inp" class="city-search" placeholder="Tuman yoki viloyat nomini yozing..." oninput="renderCityList(this.value)">
       <div id="ui-cities"></div>
     </div>
@@ -1374,14 +1209,10 @@ function sendFeedbackTelegram() {
   openTelegramProfile(fullText);
 }
 
-/* KIRISH EKRANI VA BIRINCHI OCHILISHDA TIZIM RUXSATLARINI SO'RASH */
+/* KIRISH EKRANI */
 setTimeout(() => {
   const sp = document.getElementById("splash-screen");
   if (sp) sp.classList.add("hide");
-  if (!localStorage.getItem("mp_perm_asked_v2")) {
-    localStorage.setItem("mp_perm_asked_v2", "1");
-    setTimeout(() => requestAllSystemPermissions(true), 400);
-  }
 }, 1750);
 
 const UZ_MAP_SHAPES = {
@@ -1558,10 +1389,6 @@ const UZ_DISTRICTS = [
 const ENSEMBLE_MODELS = ["best_match", "icon_seamless", "gfs_seamless"];
 
 const defaultPrefs = {
-  autoGps: false,
-  dailyNotif: false,
-  notifTime: "07:00",
-  lastNotifDate: "",
   windUnit: "kmh",
   radarAnim: true
 };
@@ -1574,8 +1401,6 @@ try { cachedWeather = JSON.parse(localStorage.getItem("mp_cache_v7")); } catch (
 
 let appState = {
   city: JSON.parse(localStorage.getItem("mp_city_v6")) || UZ_DISTRICTS[0],
-  isLiveGps: false,
-  liveCoords: null,
   mode: "temp",
   data: cachedWeather ? cachedWeather.data : null,
   regionalDaily: cachedWeather ? (cachedWeather.regional || {}) : {},
@@ -1599,87 +1424,6 @@ function showToastMsg(text, ms = 2200) {
   box.classList.add("show");
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => box.classList.remove("show"), ms);
-}
-
-/* TELEFON TIZIMIDAN RUXSAT SO'RASH (CAPACITOR + WEB) */
-async function checkPermissionsStatus() {
-  const gpsTxt = document.getElementById("perm-gps-txt");
-  const notifTxt = document.getElementById("perm-notif-txt");
-
-  try {
-    const capGeo = window.Capacitor?.Plugins?.Geolocation;
-    if (capGeo && capGeo.checkPermissions) {
-      const st = await capGeo.checkPermissions();
-      const granted = st.location === "granted" || st.coarseLocation === "granted";
-      if (gpsTxt) {
-        gpsTxt.textContent = granted ? "Holat: Ruxsat berilgan ✓" : "Holat: Ruxsat so‘ralmagan";
-        gpsTxt.style.color = granted ? "#10B981" : "#EF4444";
-      }
-    } else if (navigator.permissions) {
-      const res = await navigator.permissions.query({ name: "geolocation" });
-      if (gpsTxt) {
-        gpsTxt.textContent = res.state === "granted" ? "Holat: Ruxsat berilgan ✓" : "Holat: Ruxsat so‘ralmagan";
-        gpsTxt.style.color = res.state === "granted" ? "#10B981" : "var(--muted)";
-      }
-    }
-  } catch (e) {}
-
-  try {
-    const capLN = window.Capacitor?.Plugins?.LocalNotifications;
-    if (capLN && capLN.checkPermissions) {
-      const st = await capLN.checkPermissions();
-      const granted = st.display === "granted";
-      if (notifTxt) {
-        notifTxt.textContent = granted ? "Holat: Ruxsat berilgan ✓" : "Holat: Ruxsat so‘ralmagan";
-        notifTxt.style.color = granted ? "#10B981" : "#EF4444";
-      }
-    } else if ("Notification" in window) {
-      const granted = Notification.permission === "granted";
-      if (notifTxt) {
-        notifTxt.textContent = granted ? "Holat: Ruxsat berilgan ✓" : "Holat: Ruxsat so‘ralmagan";
-        notifTxt.style.color = granted ? "#10B981" : "var(--muted)";
-      }
-    }
-  } catch (e) {}
-}
-
-async function requestGpsPermission(silent = false) {
-  try {
-    const capGeo = window.Capacitor?.Plugins?.Geolocation;
-    if (capGeo && capGeo.requestPermissions) {
-      await capGeo.requestPermissions();
-    }
-  } catch (e) {}
-  detectLiveLocation(!silent);
-  setTimeout(checkPermissionsStatus, 1000);
-}
-
-async function requestNotifPermission(silent = false) {
-  try {
-    const capLN = window.Capacitor?.Plugins?.LocalNotifications;
-    if (capLN && capLN.requestPermissions) {
-      const res = await capLN.requestPermissions();
-      if (res.display === "granted" && !silent) {
-        showToastMsg("Bildirishnomalarga ruxsat berildi ✓");
-      }
-    } else if ("Notification" in window) {
-      const p = await Notification.requestPermission();
-      if (p === "granted" && !silent) {
-        showToastMsg("Bildirishnomalarga ruxsat berildi ✓");
-      } else if (!silent) {
-        showToastMsg("Telefon sozlamalaridan bildirishnomani yoqing", 3000);
-      }
-    }
-  } catch (e) {
-    if (!silent) showToastMsg("Telefon sozlamalaridan bildirishnomani yoqing", 3000);
-  }
-  setTimeout(checkPermissionsStatus, 600);
-}
-
-async function requestAllSystemPermissions(silent = false) {
-  await requestNotifPermission(silent);
-  await requestGpsPermission(silent);
-  if (!silent) showToastMsg("Tizim ruxsatlari tekshirildi");
 }
 
 /* JONLI ANIMATSIYALI OB-HAVO IKONKALARI */
@@ -1888,9 +1632,7 @@ async function loadForecast(showToast = false) {
     box.classList.add("show");
   }
 
-  document.getElementById("ui-city").textContent = appState.isLiveGps
-    ? `📍 ${appState.city.name}`
-    : appState.city.name;
+  document.getElementById("ui-city").textContent = appState.city.name;
 
   const baseUrl = `https://api.open-meteo.com/v1/forecast?latitude=${appState.city.lat}&longitude=${appState.city.lon}` +
     `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation,wind_speed_10m` +
@@ -2158,243 +1900,14 @@ function render3DayAlerts(data, days) {
   }
 }
 
-/* JONLI LOKATSIYANI ANIQLASH (GPS + ENG YAQIN TUMAN) */
-function haversineKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function findNearestDistrict(lat, lon) {
-  let best = UZ_DISTRICTS[0];
-  let bestDist = Infinity;
-  for (const d of UZ_DISTRICTS) {
-    const dist = haversineKm(lat, lon, d.lat, d.lon);
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = d;
-    }
-  }
-  return { district: best, distanceKm: bestDist };
-}
-
-function applyCoordsLocation(lat, lon, userInitiated) {
-  const { district } = findNearestDistrict(lat, lon);
-  appState.isLiveGps = true;
-  appState.liveCoords = { lat, lon };
-  appState.city = {
-    name: district.name,
-    region: district.region,
-    lat: lat,
-    lon: lon
-  };
-
-  document.getElementById("btn-gps-top")?.classList.add("gps-active");
-  const gpsStatusEl = document.getElementById("ui-gps-status");
-  if (gpsStatusEl) gpsStatusEl.textContent = `Faol: ${district.name}`;
-
-  checkPermissionsStatus();
-  loadForecast(userInitiated);
-}
-
-async function detectLiveLocation(userInitiated = false) {
-  if (userInitiated) showToastMsg("Jonli joylashuv aniqlanmoqda...");
-
-  try {
-    const capGeo = window.Capacitor?.Plugins?.Geolocation;
-    if (capGeo && capGeo.getCurrentPosition) {
-      await capGeo.requestPermissions();
-      const pos = await capGeo.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
-      applyCoordsLocation(
-        Number(pos.coords.latitude.toFixed(4)),
-        Number(pos.coords.longitude.toFixed(4)),
-        userInitiated
-      );
-      return;
-    }
-  } catch (e) {}
-
-  if (!navigator.geolocation) {
-    if (userInitiated) showToastMsg("Qurilmada GPS qo‘llab-quvvatlanmaydi");
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      applyCoordsLocation(
-        Number(pos.coords.latitude.toFixed(4)),
-        Number(pos.coords.longitude.toFixed(4)),
-        userInitiated
-      );
-    },
-    () => {
-      if (userInitiated) {
-        showToastMsg("Telefon sozlamalaridan Joylashuv (GPS) ruxsatini yoqing", 3200);
-      }
-      checkPermissionsStatus();
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-  );
-}
-
-/* HAR KUNLIK OB-HAVO BILDIRISHNOMASI TIZIMI */
+/* SOZLAMALAR */
 function updateSettingsUI() {
-  const swGps = document.getElementById("sw-auto-gps");
-  const swNotif = document.getElementById("sw-daily-notif");
-  const inpTime = document.getElementById("inp-notif-time");
   const swAnim = document.getElementById("sw-radar-anim");
-  const permLbl = document.getElementById("ui-notif-perm");
-
-  if (swGps) swGps.checked = !!appState.prefs.autoGps;
-  if (swNotif) swNotif.checked = !!appState.prefs.dailyNotif;
-  if (inpTime) inpTime.value = appState.prefs.notifTime || "07:00";
   if (swAnim) swAnim.checked = appState.prefs.radarAnim !== false;
 
   document.getElementById("unit-kmh")?.classList.toggle("active", appState.prefs.windUnit === "kmh");
   document.getElementById("unit-ms")?.classList.toggle("active", appState.prefs.windUnit === "ms");
-
-  if (permLbl) {
-    if (appState.prefs.dailyNotif) {
-      permLbl.textContent = `Yoqilgan • Har kuni soat ${appState.prefs.notifTime} da`;
-      permLbl.style.color = "#10B981";
-    } else {
-      permLbl.textContent = "Holat: O‘chirilgan";
-      permLbl.style.color = "var(--muted)";
-    }
-  }
 }
-
-function toggleAutoGps(enabled) {
-  appState.prefs.autoGps = enabled;
-  savePrefs();
-  if (enabled) detectLiveLocation(true);
-  else {
-    appState.isLiveGps = false;
-    document.getElementById("btn-gps-top")?.classList.remove("gps-active");
-    document.getElementById("ui-gps-status").textContent = "Holat: Qo‘lda tanlangan hudud";
-  }
-}
-
-async function scheduleNativeDailyNotification() {
-  try {
-    const capLN = window.Capacitor?.Plugins?.LocalNotifications;
-    if (!capLN) return;
-    await capLN.requestPermissions();
-    await capLN.cancel({ notifications: [{ id: 7001 }] });
-
-    if (!appState.prefs.dailyNotif) return;
-
-    const [hh, mm] = (appState.prefs.notifTime || "07:00").split(":").map(Number);
-    await capLN.schedule({
-      notifications: [{
-        id: 7001,
-        title: `🌤 Kunlik ob-havo — ${appState.city.name}`,
-        body: buildDailySummaryText(),
-        schedule: {
-          on: { hour: hh, minute: mm },
-          repeats: true,
-          allowWhileIdle: true
-        }
-      }]
-    });
-  } catch (e) {}
-}
-
-async function toggleDailyNotif(enabled) {
-  appState.prefs.dailyNotif = enabled;
-  savePrefs();
-  updateSettingsUI();
-
-  if (enabled) {
-    await requestNotifPermission();
-    await scheduleNativeDailyNotification();
-    showToastMsg(`Kunlik bildirishnoma soat ${appState.prefs.notifTime} ga sozlandi`);
-  } else {
-    await scheduleNativeDailyNotification();
-    showToastMsg("Kunlik bildirishnoma o‘chirildi");
-  }
-}
-
-async function saveNotifTime(val) {
-  if (!val) return;
-  appState.prefs.notifTime = val;
-  appState.prefs.lastNotifDate = "";
-  savePrefs();
-  updateSettingsUI();
-  if (appState.prefs.dailyNotif) {
-    await scheduleNativeDailyNotification();
-  }
-  showToastMsg(`Bildirishnoma vaqti ${val} ga saqlandi`);
-}
-
-function buildDailySummaryText() {
-  const data = appState.data;
-  if (!data || !data.daily || !data.daily.time.length) {
-    return `${appState.city.name} bo‘yicha bugungi ob-havo ma’lumotlari yangilanmoqda.`;
-  }
-  const lo = Math.round(data.daily.temperature_2m_min[0]);
-  const hi = Math.round(data.daily.temperature_2m_max[0]);
-  const rain = data.daily.precipitation_sum[0];
-  const cond = condText(data.daily.weather_code[0]);
-  let tip = rain > 0.2
-    ? `Yog‘ingarchilik ${rain.toFixed(1)} mm kutilmoqda, soyabon oling.`
-    : "Ob-havo sayr va ishlar uchun qulay.";
-  return `Bugun ${appState.city.name}da ${cond.toLowerCase()}, harorat ${lo}°...${hi}°. ${tip}`;
-}
-
-async function sendDailyWeatherNotification() {
-  const title = `🌤 Bugungi ob-havo — ${appState.city.name}`;
-  const body = buildDailySummaryText();
-
-  const ian = document.getElementById("inapp-notif");
-  document.getElementById("ian-title").textContent = title;
-  document.getElementById("ian-body").textContent = body;
-  ian.classList.add("show");
-  clearTimeout(window._ianTimer);
-  window._ianTimer = setTimeout(() => ian.classList.remove("show"), 6500);
-
-  if ("Notification" in window) {
-    try {
-      if (Notification.permission === "default") {
-        await Notification.requestPermission();
-      }
-      if (Notification.permission === "granted") {
-        new Notification(title, { body });
-      }
-    } catch (e) {}
-  }
-
-  try {
-    const capLN = window.Capacitor?.Plugins?.LocalNotifications;
-    if (capLN) {
-      await capLN.requestPermissions();
-      await capLN.schedule({
-        notifications: [{
-          title,
-          body,
-          id: Math.floor(Date.now() % 100000),
-          schedule: { at: new Date(Date.now() + 800), allowWhileIdle: true }
-        }]
-      });
-    }
-  } catch (e) {}
-}
-
-setInterval(() => {
-  if (!appState.prefs.dailyNotif) return;
-  const now = new Date();
-  const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  const todayStr = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
-  if (hhmm === appState.prefs.notifTime && appState.prefs.lastNotifDate !== todayStr) {
-    appState.prefs.lastNotifDate = todayStr;
-    savePrefs();
-    sendDailyWeatherNotification();
-  }
-}, 15000);
 
 function setWindUnit(u) {
   appState.prefs.windUnit = u;
@@ -2637,22 +2150,6 @@ function drawUzMap() {
     });
   }
 
-  if (appState.isLiveGps && appState.liveCoords) {
-    const [gx, gy] = geoToMap800(appState.liveCoords.lon, appState.liveCoords.lat);
-    const [px, py] = mapPt(gx, gy, W, H);
-    ctx.beginPath();
-    ctx.arc(px, py, 8 + Math.sin(radarPhase * 0.1) * 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(37, 99, 235, 0.25)";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(px, py, 5, 0, Math.PI * 2);
-    ctx.fillStyle = "#2563EB";
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#FFFFFF";
-    ctx.stroke();
-  }
-
   const selData = appState.regionalDaily[selReg];
   const selMm = selData && selData.precipitation_sum ? (selData.precipitation_sum[dayIdx] || 0) : 0;
   const selMin = selData && selData.temperature_2m_min ? Math.round(selData.temperature_2m_min[dayIdx]) : "--";
@@ -2719,9 +2216,6 @@ function handleMapTap(clientX, clientY) {
   }
 
   if (closest) {
-    appState.isLiveGps = false;
-    document.getElementById("btn-gps-top")?.classList.remove("gps-active");
-    document.getElementById("ui-gps-status").textContent = "Holat: Qo‘lda tanlangan hudud";
     appState.city = closest;
     localStorage.setItem("mp_city_v6", JSON.stringify(closest));
     loadForecast(true);
@@ -2814,9 +2308,6 @@ function goTab(id, el) {
     drawUzMap();
     startMapLoop();
   }
-  if (id === "settings") {
-    checkPermissionsStatus();
-  }
 }
 
 function renderCityList(query = "") {
@@ -2825,7 +2316,7 @@ function renderCityList(query = "") {
     !q || c.name.toLowerCase().includes(q) || c.region.toLowerCase().includes(q)
   );
   document.getElementById("ui-cities").innerHTML = filtered.map(c =>
-    `<div class="city-row" onclick="pickCity('${c.name.replace(/'/g, "\\'")}')"><span>${c.name} <small style="color:var(--muted);font-weight:500;">(${c.region})</small></span><span style="color:var(--accent);">${(!appState.isLiveGps && c.name === appState.city.name) ? "Tanlangan" : ""}</span></div>`
+    `<div class="city-row" onclick="pickCity('${c.name.replace(/'/g, "\\'")}')"><span>${c.name} <small style="color:var(--muted);font-weight:500;">(${c.region})</small></span><span style="color:var(--accent);">${c.name === appState.city.name ? "Tanlangan" : ""}</span></div>`
   ).join("") || `<div style="text-align:center;color:var(--muted);padding:14px;">Topilmadi</div>`;
 }
 
@@ -2840,9 +2331,6 @@ function closeModal() { document.getElementById("city-modal").classList.remove("
 function pickCity(name) {
   const f = UZ_DISTRICTS.find(c => c.name === name);
   if (f) {
-    appState.isLiveGps = false;
-    document.getElementById("btn-gps-top")?.classList.remove("gps-active");
-    document.getElementById("ui-gps-status").textContent = "Holat: Qo‘lda tanlangan hudud";
     appState.city = f;
     localStorage.setItem("mp_city_v6", JSON.stringify(f));
     closeModal();
@@ -2895,13 +2383,8 @@ document.addEventListener("visibilitychange", () => {
 
 /* ILOVA ISHGA TUSHISHI */
 updateSettingsUI();
-checkPermissionsStatus();
 if (appState.data) renderUI();
-if (appState.prefs.autoGps) {
-  detectLiveLocation(false);
-} else {
-  loadForecast(false);
-}
+loadForecast(false);
 </script>
 </body>
 </html>
