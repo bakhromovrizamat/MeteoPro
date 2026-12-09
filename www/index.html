@@ -195,10 +195,72 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 13.5px;
     overflow: hidden;
-    transition: background-color 0.28s ease, color 0.25s ease;
+    transition: background-color 0.45s ease, color 0.25s ease;
   }
 
-  /* KIRISH EKRANI */
+  /* JONLI OB-HAVO FON GRADIENTLARI */
+  html[data-live-bg="on"][data-theme="light"] body[data-weather="clear-day"] {
+    background-image:
+      radial-gradient(circle at 86% 8%, rgba(253, 224, 71, 0.48) 0%, rgba(253, 224, 71, 0) 42%),
+      linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 42%, #F4F7FB 100%);
+  }
+  html[data-live-bg="on"][data-theme="light"] body[data-weather="clear-night"] {
+    background-image:
+      radial-gradient(circle at 82% 10%, rgba(129, 140, 248, 0.28) 0%, transparent 42%),
+      linear-gradient(180deg, #CBD5E1 0%, #E2E8F0 45%, #F4F7FB 100%);
+  }
+  html[data-live-bg="on"][data-theme="light"] body[data-weather="cloudy"] {
+    background-image:
+      linear-gradient(180deg, #CBD5E1 0%, #E2E8F0 48%, #F4F7FB 100%);
+  }
+  html[data-live-bg="on"][data-theme="light"] body[data-weather="rain"],
+  html[data-live-bg="on"][data-theme="light"] body[data-weather="storm"] {
+    background-image:
+      linear-gradient(180deg, #94A3B8 0%, #CBD5E1 46%, #E2E8F0 100%);
+  }
+  html[data-live-bg="on"][data-theme="light"] body[data-weather="snow"] {
+    background-image:
+      linear-gradient(180deg, #BFDBFE 0%, #E0F2FE 48%, #F8FAFC 100%);
+  }
+
+  html[data-live-bg="on"][data-theme="dark"] body[data-weather="clear-day"] {
+    background-image:
+      radial-gradient(circle at 85% 9%, rgba(250, 204, 21, 0.26) 0%, transparent 42%),
+      linear-gradient(180deg, #0C2D57 0%, #0F172A 58%, #0B1120 100%);
+  }
+  html[data-live-bg="on"][data-theme="dark"] body[data-weather="clear-night"] {
+    background-image:
+      radial-gradient(circle at 80% 12%, rgba(99, 102, 241, 0.25) 0%, transparent 45%),
+      linear-gradient(180deg, #030712 0%, #0B132B 55%, #090D16 100%);
+  }
+  html[data-live-bg="on"][data-theme="dark"] body[data-weather="cloudy"] {
+    background-image:
+      linear-gradient(180deg, #1E293B 0%, #0F172A 60%, #0B1120 100%);
+  }
+  html[data-live-bg="on"][data-theme="dark"] body[data-weather="rain"],
+  html[data-live-bg="on"][data-theme="dark"] body[data-weather="storm"] {
+    background-image:
+      linear-gradient(180deg, #090D16 0%, #111827 58%, #070B14 100%);
+  }
+  html[data-live-bg="on"][data-theme="dark"] body[data-weather="snow"] {
+    background-image:
+      linear-gradient(180deg, #172554 0%, #0F172A 60%, #0B1120 100%);
+  }
+
+  #weather-live-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.4s ease;
+  }
+  html[data-live-bg="off"] #weather-live-canvas {
+    opacity: 0;
+  }
+
+  /* KIRISH EKRANI (SPLASH SCREEN) */
   #splash-screen {
     position: fixed;
     inset: 0;
@@ -209,14 +271,15 @@
     justify-content: space-between;
     padding: calc(env(safe-area-inset-top, 16px) + 34px) 20px calc(env(safe-area-inset-bottom, 16px) + 28px);
     z-index: 99999;
-    transition: opacity 0.4s ease, visibility 0.4s ease;
+    transition: opacity 0.45s ease, visibility 0.45s ease, transform 0.45s ease;
   }
   html[data-theme="dark"] #splash-screen {
-    background: linear-gradient(180deg, #090E1C 0%, #132240 100%);
+    background: linear-gradient(180deg, #070B16 0%, #132240 100%);
   }
   #splash-screen.hide {
     opacity: 0;
     visibility: hidden;
+    transform: scale(1.03);
     pointer-events: none;
   }
   .splash-center {
@@ -232,14 +295,19 @@
     to { opacity: 1; transform: scale(1) translateY(0); }
   }
   .splash-logo-box {
-    width: 92px;
-    height: 92px;
-    border-radius: 25px;
+    width: 94px;
+    height: 94px;
+    border-radius: 26px;
     background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
     display: grid;
     place-items: center;
-    box-shadow: 0 14px 30px rgba(37, 99, 235, 0.25);
+    box-shadow: 0 16px 34px rgba(37, 99, 235, 0.3);
     margin-bottom: 18px;
+    animation: logoFloat 2.4s ease-in-out infinite;
+  }
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
   }
   .splash-title {
     font-size: 28px;
@@ -252,6 +320,25 @@
     font-weight: 600;
     color: var(--muted);
     margin-top: 5px;
+  }
+  .splash-loader {
+    width: 140px;
+    height: 4px;
+    background: rgba(148, 163, 184, 0.28);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+  .splash-loader-bar {
+    height: 100%;
+    width: 45%;
+    background: linear-gradient(90deg, #0EA5E9, #2563EB);
+    border-radius: 999px;
+    animation: splashSlide 1.2s ease-in-out infinite;
+  }
+  @keyframes splashSlide {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(240%); }
   }
   .splash-dev {
     background: var(--card);
@@ -314,6 +401,7 @@
     display: flex;
     flex-direction: column;
     position: relative;
+    z-index: 1;
   }
 
   /* Toast / Yangilash xabari */
@@ -1121,7 +1209,10 @@
 </head>
 <body>
 
-<!-- KIRISH EKRANI -->
+<!-- JONLI OB-HAVO FON ANIMATSIYASI -->
+<canvas id="weather-live-canvas"></canvas>
+
+<!-- KIRISH EKRANI (SPLASH SCREEN) -->
 <div id="splash-screen">
   <div></div>
   <div class="splash-center">
@@ -1139,6 +1230,7 @@
     </div>
     <div class="splash-title">Ob-havo</div>
     <div class="splash-sub">O‘zbekiston aniq meteorologik prognozi</div>
+    <div class="splash-loader"><div class="splash-loader-bar"></div></div>
   </div>
   <div class="splash-dev">Dasturchi: <span>Bahromov Rizamat</span></div>
 </div>
@@ -1317,6 +1409,18 @@
             Qorong‘u
           </button>
         </div>
+      </div>
+
+      <!-- JONLI OB-HAVO FONI -->
+      <div class="set-row">
+        <div style="min-width:0; flex:1;">
+          <div class="set-row-lbl">Jonli ob-havo foni</div>
+          <div class="set-row-sub">Quyosh, yomg‘ir, qor va tungi yulduzlar</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="sw-live-bg" checked onchange="toggleLiveBg(this.checked)">
+          <span class="slider-sw"></span>
+        </label>
       </div>
 
       <!-- SHAMOL TEZLIGI BIRLIGI -->
@@ -1541,10 +1645,13 @@ function sendFeedbackTelegram() {
   openTelegramProfile(fullText);
 }
 
-setTimeout(() => {
+function hideSplashScreen() {
   const sp = document.getElementById("splash-screen");
-  if (sp) sp.classList.add("hide");
-}, 1750);
+  if (sp && !sp.classList.contains("hide")) {
+    sp.classList.add("hide");
+  }
+}
+setTimeout(hideSplashScreen, 1650);
 
 const UZ_MAP_SHAPES = {
   "Qoraqalpog‘iston": {
@@ -1722,6 +1829,7 @@ const ENSEMBLE_MODELS = ["best_match", "icon_seamless", "gfs_seamless"];
 const defaultPrefs = {
   designStyle: "classic",
   colorTheme: "light",
+  liveBg: true,
   windUnit: "kmh",
   radarAnim: true
 };
@@ -1743,6 +1851,8 @@ let appState = {
   mapPanX: 0,
   mapPanY: 0,
   mapDayIdx: 0,
+  lastWeatherCode: 0,
+  lastIsDay: 1,
   prefs: { ...defaultPrefs, ...savedPrefs }
 };
 
@@ -1750,6 +1860,7 @@ function applyThemeAttributes() {
   const htmlEl = document.documentElement;
   htmlEl.setAttribute("data-style", appState.prefs.designStyle || "classic");
   htmlEl.setAttribute("data-theme", appState.prefs.colorTheme || "light");
+  htmlEl.setAttribute("data-live-bg", appState.prefs.liveBg !== false ? "on" : "off");
   const metaTheme = document.getElementById("meta-theme-color");
   if (metaTheme) {
     metaTheme.setAttribute("content", appState.prefs.colorTheme === "dark" ? "#0B1120" : "#F4F7FB");
@@ -1769,6 +1880,167 @@ function showToastMsg(text, ms = 2200) {
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => box.classList.remove("show"), ms);
 }
+
+/* JONLI OB-HAVO FON TIZIMI */
+const liveBgCanvas = document.getElementById("weather-live-canvas");
+const liveBgCtx = liveBgCanvas.getContext("2d");
+let liveParticles = [];
+let liveClouds = [];
+let liveBgMode = "clear-day";
+let liveFlashAlpha = 0;
+let liveTick = 0;
+
+function resizeLiveBgCanvas() {
+  liveBgCanvas.width = window.innerWidth;
+  liveBgCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeLiveBgCanvas);
+resizeLiveBgCanvas();
+
+function updateLiveWeatherBg(code, isDay = 1) {
+  appState.lastWeatherCode = code;
+  appState.lastIsDay = isDay;
+
+  let mode = "clear-day";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    mode = "snow";
+  } else if (code >= 95) {
+    mode = "storm";
+  } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    mode = "rain";
+  } else if (code === 2 || code === 3 || code === 45 || code === 48) {
+    mode = "cloudy";
+  } else if (isDay === 0) {
+    mode = "clear-night";
+  }
+
+  liveBgMode = mode;
+  document.body.setAttribute("data-weather", mode);
+
+  const W = liveBgCanvas.width;
+  const H = liveBgCanvas.height;
+
+  liveClouds = (mode === "cloudy" || mode === "rain" || mode === "storm")
+    ? Array.from({ length: 4 }, (_, idx) => ({
+        x: (W / 3) * idx + Math.random() * 60,
+        y: 35 + idx * 42,
+        r: 95 + Math.random() * 55,
+        speed: 0.14 + Math.random() * 0.14
+      }))
+    : [];
+
+  let count = 0;
+  if (mode === "rain") count = 75;
+  else if (mode === "storm") count = 95;
+  else if (mode === "snow") count = 58;
+  else if (mode === "clear-night") count = 55;
+
+  liveParticles = Array.from({ length: count }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: mode === "snow" ? Math.random() * 2.8 + 1.4 : Math.random() * 1.5 + 0.6,
+    len: mode === "storm" ? Math.random() * 12 + 13 : Math.random() * 9 + 9,
+    speedY: (mode === "rain" || mode === "storm")
+      ? Math.random() * 6 + 9
+      : mode === "snow"
+      ? Math.random() * 1.1 + 0.6
+      : 0,
+    speedX: (mode === "rain" || mode === "storm")
+      ? -1.4
+      : mode === "snow"
+      ? Math.random() * 0.6 - 0.3
+      : 0,
+    phase: Math.random() * Math.PI * 2,
+    alpha: Math.random() * 0.55 + 0.25
+  }));
+}
+
+function animateLiveBg() {
+  if (appState.prefs.liveBg !== false && !document.hidden) {
+    const W = liveBgCanvas.width;
+    const H = liveBgCanvas.height;
+    const isDark = appState.prefs.colorTheme === "dark";
+    liveTick += 0.03;
+
+    liveBgCtx.clearRect(0, 0, W, H);
+
+    if (liveBgMode === "clear-day") {
+      const pulse = 1 + Math.sin(liveTick * 0.8) * 0.06;
+      const sx = W * 0.84;
+      const sy = 76;
+      const grad = liveBgCtx.createRadialGradient(sx, sy, 8, sx, sy, 175 * pulse);
+      grad.addColorStop(0, isDark ? "rgba(253, 224, 71, 0.35)" : "rgba(255, 251, 235, 0.85)");
+      grad.addColorStop(0.45, isDark ? "rgba(250, 204, 21, 0.14)" : "rgba(253, 224, 71, 0.32)");
+      grad.addColorStop(1, "rgba(253, 224, 71, 0)");
+      liveBgCtx.fillStyle = grad;
+      liveBgCtx.fillRect(0, 0, W, H);
+    }
+
+    if (liveClouds.length) {
+      liveClouds.forEach(c => {
+        c.x += c.speed;
+        if (c.x - c.r > W) c.x = -c.r;
+        const cg = liveBgCtx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.r);
+        cg.addColorStop(0, isDark ? "rgba(148, 163, 184, 0.11)" : "rgba(255, 255, 255, 0.42)");
+        cg.addColorStop(1, "rgba(255, 255, 255, 0)");
+        liveBgCtx.fillStyle = cg;
+        liveBgCtx.beginPath();
+        liveBgCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        liveBgCtx.fill();
+      });
+    }
+
+    if (liveBgMode === "storm") {
+      if (Math.random() < 0.008) liveFlashAlpha = 0.28;
+      if (liveFlashAlpha > 0.005) {
+        liveBgCtx.fillStyle = `rgba(224, 242, 254, ${liveFlashAlpha})`;
+        liveBgCtx.fillRect(0, 0, W, H);
+        liveFlashAlpha *= 0.86;
+      }
+    }
+
+    liveParticles.forEach(p => {
+      if (liveBgMode === "clear-night") {
+        const twinkle = p.alpha * (0.55 + 0.45 * Math.sin(liveTick * 1.4 + p.phase));
+        liveBgCtx.beginPath();
+        liveBgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        liveBgCtx.fillStyle = isDark
+          ? `rgba(248, 250, 252, ${twinkle})`
+          : `rgba(71, 85, 105, ${twinkle * 0.55})`;
+        liveBgCtx.fill();
+        return;
+      }
+
+      if (liveBgMode === "rain" || liveBgMode === "storm") {
+        liveBgCtx.beginPath();
+        liveBgCtx.strokeStyle = isDark
+          ? `rgba(125, 211, 252, ${p.alpha * 0.65})`
+          : `rgba(2, 132, 199, ${p.alpha * 0.5})`;
+        liveBgCtx.lineWidth = 1.25;
+        liveBgCtx.moveTo(p.x, p.y);
+        liveBgCtx.lineTo(p.x + p.speedX * 1.3, p.y + p.len);
+        liveBgCtx.stroke();
+      } else if (liveBgMode === "snow") {
+        liveBgCtx.beginPath();
+        liveBgCtx.arc(p.x + Math.sin(liveTick + p.phase) * 4, p.y, p.r, 0, Math.PI * 2);
+        liveBgCtx.fillStyle = isDark
+          ? `rgba(255, 255, 255, ${p.alpha})`
+          : `rgba(255, 255, 255, ${Math.min(0.95, p.alpha + 0.25)})`;
+        liveBgCtx.fill();
+      }
+
+      p.x += p.speedX;
+      p.y += p.speedY;
+      if (p.y > H + 15) {
+        p.y = -15;
+        p.x = Math.random() * W;
+      }
+      if (p.x < -15) p.x = W + 15;
+    });
+  }
+  requestAnimationFrame(animateLiveBg);
+}
+animateLiveBg();
 
 /* JONLI ANIMATSIYALI OB-HAVO IKONKALARI */
 function iconSVG(code, sz = 48, animate = true) {
@@ -1911,6 +2183,7 @@ function mergeForecastDatasets(datasets) {
     relative_humidity_2m: avgNum(curList.map(c => c.relative_humidity_2m)),
     precipitation: avgNum(curList.map(c => c.precipitation)),
     wind_speed_10m: avgNum(curList.map(c => c.wind_speed_10m)),
+    is_day: typeof curList[0].is_day === "number" ? curList[0].is_day : ((new Date().getHours() >= 6 && new Date().getHours() < 20) ? 1 : 0),
     weather_code: consensusWeatherCode(
       curList.map(c => c.weather_code),
       avgNum(curList.map(c => c.precipitation)),
@@ -1991,7 +2264,7 @@ async function loadForecast(showToast = false) {
   document.getElementById("ui-city").textContent = appState.city.name;
 
   const baseUrl = `https://api.open-meteo.com/v1/forecast?latitude=${appState.city.lat}&longitude=${appState.city.lon}` +
-    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation,wind_speed_10m` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,precipitation,wind_speed_10m,is_day` +
     `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m` +
     `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max` +
     `&timezone=auto&forecast_days=10&nocache=${Date.now()}`;
@@ -2015,6 +2288,7 @@ async function loadForecast(showToast = false) {
     const now = new Date();
     appState.renderedHour = now.getHours();
     renderUI();
+    hideSplashScreen();
 
     const hh = String(now.getHours()).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
@@ -2035,6 +2309,7 @@ async function loadForecast(showToast = false) {
     } else {
       document.getElementById("ui-status").textContent = `Internetga ulanmagan`;
     }
+    hideSplashScreen();
   } finally {
     if (showToast) setTimeout(() => box.classList.remove("show"), 450);
   }
@@ -2103,11 +2378,16 @@ function renderUI() {
   const cTemp = data.current ? Math.round(data.current.temperature_2m) : Math.round(data.hourly.temperature_2m[idx]);
   const cFeels = data.current ? Math.round(data.current.apparent_temperature) : Math.round(data.hourly.apparent_temperature[idx]);
   const cCode = data.current ? data.current.weather_code : data.hourly.weather_code[idx];
+  const cIsDay = (data.current && typeof data.current.is_day === "number")
+    ? data.current.is_day
+    : ((new Date().getHours() >= 6 && new Date().getHours() < 20) ? 1 : 0);
   const cHum = data.current && typeof data.current.relative_humidity_2m === "number"
     ? Math.round(data.current.relative_humidity_2m)
     : (data.hourly.relative_humidity_2m ? data.hourly.relative_humidity_2m[idx] : 52);
   const cWind = data.current ? data.current.wind_speed_10m : data.hourly.wind_speed_10m[idx];
   const cRain = data.current ? data.current.precipitation : data.hourly.precipitation[idx];
+
+  updateLiveWeatherBg(cCode, cIsDay);
 
   document.getElementById("ui-icon").innerHTML = iconSVG(cCode, 56, true);
   document.getElementById("ui-temp").textContent = `${cTemp}°`;
@@ -2274,6 +2554,9 @@ function updateSettingsUI() {
   const swAnim = document.getElementById("sw-radar-anim");
   if (swAnim) swAnim.checked = appState.prefs.radarAnim !== false;
 
+  const swLive = document.getElementById("sw-live-bg");
+  if (swLive) swLive.checked = appState.prefs.liveBg !== false;
+
   document.getElementById("style-classic")?.classList.toggle("active", appState.prefs.designStyle === "classic");
   document.getElementById("style-glass")?.classList.toggle("active", appState.prefs.designStyle === "glass");
 
@@ -2298,6 +2581,13 @@ function setColorTheme(theme) {
   savePrefs();
   updateSettingsUI();
   drawUzMap();
+}
+
+function toggleLiveBg(val) {
+  appState.prefs.liveBg = val;
+  applyThemeAttributes();
+  savePrefs();
+  if (val) updateLiveWeatherBg(appState.lastWeatherCode, appState.lastIsDay);
 }
 
 function setWindUnit(u) {
