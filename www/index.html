@@ -40,6 +40,8 @@
     --nav-active-fg: #0F172A;
     --tg-row-bg: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
     --tg-row-border: #7DD3FC;
+    --ig-row-bg: linear-gradient(135deg, #FFF1F2 0%, #FCE7F3 100%);
+    --ig-row-border: #F9A8D4;
     --call-row-bg: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
     --call-row-border: #86EFAC;
     --cc-btn-bg: #FFFFFF;
@@ -81,6 +83,8 @@
     --nav-active-fg: #FFFFFF;
     --tg-row-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.16) 0%, rgba(2, 132, 199, 0.22) 100%);
     --tg-row-border: rgba(56, 189, 248, 0.38);
+    --ig-row-bg: linear-gradient(135deg, rgba(225, 48, 108, 0.16) 0%, rgba(193, 53, 132, 0.22) 100%);
+    --ig-row-border: rgba(244, 114, 182, 0.38);
     --call-row-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(22, 163, 74, 0.22) 100%);
     --call-row-border: rgba(74, 222, 128, 0.36);
     --cc-btn-bg: #1E293B;
@@ -126,6 +130,8 @@
     --nav-active-fg: #FFFFFF;
     --tg-row-bg: linear-gradient(135deg, rgba(240, 249, 255, 0.72) 0%, rgba(224, 242, 254, 0.76) 100%);
     --tg-row-border: rgba(125, 211, 252, 0.8);
+    --ig-row-bg: linear-gradient(135deg, rgba(255, 241, 242, 0.72) 0%, rgba(252, 231, 243, 0.76) 100%);
+    --ig-row-border: rgba(249, 168, 212, 0.8);
     --call-row-bg: linear-gradient(135deg, rgba(240, 253, 244, 0.72) 0%, rgba(220, 252, 231, 0.76) 100%);
     --call-row-border: rgba(134, 239, 172, 0.8);
     --cc-btn-bg: rgba(255, 255, 255, 0.88);
@@ -171,6 +177,8 @@
     --nav-active-fg: #0F172A;
     --tg-row-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.2) 0%, rgba(2, 132, 199, 0.26) 100%);
     --tg-row-border: rgba(56, 189, 248, 0.42);
+    --ig-row-bg: linear-gradient(135deg, rgba(225, 48, 108, 0.2) 0%, rgba(193, 53, 132, 0.26) 100%);
+    --ig-row-border: rgba(244, 114, 182, 0.42);
     --call-row-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.18) 0%, rgba(22, 163, 74, 0.25) 100%);
     --call-row-border: rgba(74, 222, 128, 0.4);
     --cc-btn-bg: rgba(30, 41, 59, 0.85);
@@ -912,6 +920,10 @@
     background: var(--tg-row-bg);
     border-color: var(--tg-row-border);
   }
+  .clean-contact-row.ig-theme {
+    background: var(--ig-row-bg);
+    border-color: var(--ig-row-border);
+  }
   .clean-contact-row.call-theme {
     background: var(--call-row-bg);
     border-color: var(--call-row-border);
@@ -935,11 +947,24 @@
     box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
   }
   .cc-icon.tg { background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%); }
+  .cc-icon.ig { background: linear-gradient(135deg, #F58529 0%, #DD2A7B 52%, #8134AF 100%); }
   .cc-icon.call { background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%); }
+  .cc-text-col {
+    min-width: 0;
+    overflow: hidden;
+  }
   .cc-name {
     font-size: 13.5px;
     font-weight: 800;
     color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cc-handle {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -966,6 +991,11 @@
   .cc-btn.tg-fill {
     background: #0284C7;
     border-color: #0284C7;
+    color: #FFFFFF;
+  }
+  .cc-btn.ig-fill {
+    background: linear-gradient(135deg, #E1306C 0%, #C13584 100%);
+    border-color: transparent;
     color: #FFFFFF;
   }
   .cc-btn.call-fill {
@@ -1337,6 +1367,7 @@
     <div class="set-card">
       <div class="set-title">Bog‘lanish</div>
 
+      <!-- TELEGRAM -->
       <div class="clean-contact-row tg-theme" onclick="openTelegramProfile()">
         <div class="cc-left">
           <div class="cc-icon tg">
@@ -1344,13 +1375,37 @@
               <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
             </svg>
           </div>
-          <div class="cc-name">Telegram</div>
+          <div class="cc-text-col">
+            <div class="cc-name">Telegram</div>
+            <div class="cc-handle">@rizomr</div>
+          </div>
         </div>
         <div class="cc-btns">
           <button type="button" class="cc-btn tg-fill" onclick="event.stopPropagation(); openTelegramProfile()">Ochish</button>
         </div>
       </div>
 
+      <!-- INSTAGRAM -->
+      <div class="clean-contact-row ig-theme" onclick="openInstagramProfile()">
+        <div class="cc-left">
+          <div class="cc-icon ig">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+            </svg>
+          </div>
+          <div class="cc-text-col">
+            <div class="cc-name">Instagram</div>
+            <div class="cc-handle">@bakhromovoff</div>
+          </div>
+        </div>
+        <div class="cc-btns">
+          <button type="button" class="cc-btn ig-fill" onclick="event.stopPropagation(); openInstagramProfile()">Ochish</button>
+        </div>
+      </div>
+
+      <!-- TELEFON -->
       <div class="clean-contact-row call-theme" onclick="callDeveloperPhone()">
         <div class="cc-left">
           <div class="cc-icon call">
@@ -1358,7 +1413,10 @@
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
           </div>
-          <div class="cc-name">Telefon</div>
+          <div class="cc-text-col">
+            <div class="cc-name">Telefon</div>
+            <div class="cc-handle">+998 77 082 15 14</div>
+          </div>
         </div>
         <div class="cc-btns">
           <button type="button" class="cc-btn call-fill" onclick="event.stopPropagation(); callDeveloperPhone()">Qo‘ng‘iroq</button>
@@ -1440,8 +1498,27 @@
 
 <script>
 const DEV_TELEGRAM = "rizomr";
+const DEV_INSTAGRAM = "bakhromovoff";
 const DEV_PHONE = "+998770821514";
 const DEV_PHONE_DISPLAY = "+998 77 082 15 14";
+
+function openExternalApp(deepLink, webLink) {
+  let appOpened = false;
+  const onLeave = () => { appOpened = true; };
+  window.addEventListener("blur", onLeave, { once: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) appOpened = true;
+  }, { once: true });
+
+  window.location.href = deepLink;
+
+  setTimeout(() => {
+    window.removeEventListener("blur", onLeave);
+    if (!appOpened && !document.hidden) {
+      window.open(webLink, "_blank", "noopener");
+    }
+  }, 750);
+}
 
 function openTelegramProfile(text = "") {
   const encoded = text ? encodeURIComponent(text) : "";
@@ -1451,22 +1528,13 @@ function openTelegramProfile(text = "") {
   const webLink = encoded
     ? `https://t.me/${DEV_TELEGRAM}?text=${encoded}`
     : `https://t.me/${DEV_TELEGRAM}`;
+  openExternalApp(tgDeepLink, webLink);
+}
 
-  let appOpened = false;
-  const onLeave = () => { appOpened = true; };
-  window.addEventListener("blur", onLeave, { once: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) appOpened = true;
-  }, { once: true });
-
-  window.location.href = tgDeepLink;
-
-  setTimeout(() => {
-    window.removeEventListener("blur", onLeave);
-    if (!appOpened && !document.hidden) {
-      window.open(webLink, "_blank", "noopener");
-    }
-  }, 750);
+function openInstagramProfile() {
+  const igDeepLink = `instagram://user?username=${DEV_INSTAGRAM}`;
+  const webLink = `https://www.instagram.com/${DEV_INSTAGRAM}/`;
+  openExternalApp(igDeepLink, webLink);
 }
 
 function callDeveloperPhone() {
