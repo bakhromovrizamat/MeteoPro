@@ -1,29 +1,193 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-style="classic" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" id="meta-theme-color" content="#F4F7FB">
 <title>Ob-havo — O‘zbekiston</title>
 <style>
   :root {
     --bg: #F4F7FB;
+    --bg-pattern: none;
     --card: #FFFFFF;
     --card-soft: #EBF1F9;
+    --card-now: #DBEAFE;
+    --card-now-border: #3B82F6;
     --text: #0F172A;
     --muted: #64748B;
     --accent: #2563EB;
     --accent-soft: #DBEAFE;
     --border: #DCE4F0;
     --ok: #10B981;
+    --blur: 0px;
+    --card-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --card-inset: none;
+    --mini-active-bg: #0F172A;
+    --mini-active-fg: #FFFFFF;
+    --seg-active-bg: #FFFFFF;
+    --seg-active-fg: #0F172A;
+    --row-bg: #F8FAFC;
+    --row-border: #E2E8F0;
+    --advice-bg: #EFF6FF;
+    --advice-border: #BFDBFE;
+    --advice-fg: #1D4ED8;
+    --input-bg: #F8FAFC;
+    --bar-bg: #CBD5E1;
+    --nav-bg: rgba(15, 23, 42, 0.95);
+    --nav-border: rgba(255, 255, 255, 0.08);
+    --nav-text: #94A3B8;
+    --nav-active-bg: #FFFFFF;
+    --nav-active-fg: #0F172A;
+    --tg-row-bg: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+    --tg-row-border: #7DD3FC;
+    --call-row-bg: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+    --call-row-border: #86EFAC;
+    --cc-btn-bg: #FFFFFF;
+    --cc-btn-border: #CBD5E1;
+    --cc-btn-fg: #0F172A;
   }
+
+  /* KLASSIK + QORONG'U */
+  html[data-style="classic"][data-theme="dark"] {
+    --bg: #0B1120;
+    --bg-pattern: none;
+    --card: #131C31;
+    --card-soft: #1B263E;
+    --card-now: rgba(37, 99, 235, 0.25);
+    --card-now-border: #60A5FA;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --accent: #3B82F6;
+    --accent-soft: rgba(59, 130, 246, 0.22);
+    --border: #24324D;
+    --blur: 0px;
+    --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    --card-inset: none;
+    --mini-active-bg: #3B82F6;
+    --mini-active-fg: #FFFFFF;
+    --seg-active-bg: #3B82F6;
+    --seg-active-fg: #FFFFFF;
+    --row-bg: #0F172A;
+    --row-border: #24324D;
+    --advice-bg: rgba(30, 58, 138, 0.36);
+    --advice-border: rgba(96, 165, 250, 0.35);
+    --advice-fg: #93C5FD;
+    --input-bg: #0F172A;
+    --bar-bg: #334155;
+    --nav-bg: rgba(19, 28, 49, 0.96);
+    --nav-border: rgba(255, 255, 255, 0.12);
+    --nav-text: #94A3B8;
+    --nav-active-bg: #3B82F6;
+    --nav-active-fg: #FFFFFF;
+    --tg-row-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.16) 0%, rgba(2, 132, 199, 0.22) 100%);
+    --tg-row-border: rgba(56, 189, 248, 0.38);
+    --call-row-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(22, 163, 74, 0.22) 100%);
+    --call-row-border: rgba(74, 222, 128, 0.36);
+    --cc-btn-bg: #1E293B;
+    --cc-btn-border: #334155;
+    --cc-btn-fg: #F1F5F9;
+  }
+
+  /* LIQUID GLASS + YORUG' */
+  html[data-style="glass"][data-theme="light"] {
+    --bg: #E2EFFC;
+    --bg-pattern:
+      radial-gradient(circle at 12% 8%, rgba(125, 211, 252, 0.65) 0%, transparent 45%),
+      radial-gradient(circle at 88% 16%, rgba(196, 181, 253, 0.55) 0%, transparent 44%),
+      radial-gradient(circle at 50% 88%, rgba(165, 243, 252, 0.6) 0%, transparent 52%),
+      linear-gradient(180deg, #E0F2FE 0%, #EFF6FF 52%, #E2E8F0 100%);
+    --card: rgba(255, 255, 255, 0.54);
+    --card-soft: rgba(255, 255, 255, 0.44);
+    --card-now: rgba(219, 234, 254, 0.76);
+    --card-now-border: rgba(37, 99, 235, 0.72);
+    --text: #0F172A;
+    --muted: #475569;
+    --accent: #2563EB;
+    --accent-soft: rgba(219, 234, 254, 0.78);
+    --border: rgba(255, 255, 255, 0.82);
+    --blur: 20px;
+    --card-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+    --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --mini-active-bg: #0F172A;
+    --mini-active-fg: #FFFFFF;
+    --seg-active-bg: rgba(255, 255, 255, 0.92);
+    --seg-active-fg: #0F172A;
+    --row-bg: rgba(255, 255, 255, 0.52);
+    --row-border: rgba(255, 255, 255, 0.75);
+    --advice-bg: rgba(219, 234, 254, 0.62);
+    --advice-border: rgba(147, 197, 253, 0.75);
+    --advice-fg: #1D4ED8;
+    --input-bg: rgba(255, 255, 255, 0.62);
+    --bar-bg: rgba(148, 163, 184, 0.35);
+    --nav-bg: rgba(255, 255, 255, 0.65);
+    --nav-border: rgba(255, 255, 255, 0.88);
+    --nav-text: #475569;
+    --nav-active-bg: #0F172A;
+    --nav-active-fg: #FFFFFF;
+    --tg-row-bg: linear-gradient(135deg, rgba(240, 249, 255, 0.72) 0%, rgba(224, 242, 254, 0.76) 100%);
+    --tg-row-border: rgba(125, 211, 252, 0.8);
+    --call-row-bg: linear-gradient(135deg, rgba(240, 253, 244, 0.72) 0%, rgba(220, 252, 231, 0.76) 100%);
+    --call-row-border: rgba(134, 239, 172, 0.8);
+    --cc-btn-bg: rgba(255, 255, 255, 0.88);
+    --cc-btn-border: rgba(203, 213, 225, 0.8);
+    --cc-btn-fg: #0F172A;
+  }
+
+  /* LIQUID GLASS + QORONG'U */
+  html[data-style="glass"][data-theme="dark"] {
+    --bg: #070D1D;
+    --bg-pattern:
+      radial-gradient(circle at 14% 10%, rgba(30, 58, 138, 0.65) 0%, transparent 48%),
+      radial-gradient(circle at 86% 20%, rgba(76, 29, 149, 0.45) 0%, transparent 46%),
+      radial-gradient(circle at 50% 88%, rgba(15, 118, 110, 0.42) 0%, transparent 52%),
+      linear-gradient(180deg, #060B19 0%, #0B132B 55%, #090D16 100%);
+    --card: rgba(20, 30, 54, 0.52);
+    --card-soft: rgba(30, 42, 72, 0.46);
+    --card-now: rgba(37, 99, 235, 0.34);
+    --card-now-border: rgba(96, 165, 250, 0.78);
+    --text: #F8FAFC;
+    --muted: #CBD5E1;
+    --accent: #60A5FA;
+    --accent-soft: rgba(59, 130, 246, 0.28);
+    --border: rgba(255, 255, 255, 0.16);
+    --blur: 22px;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --mini-active-bg: #3B82F6;
+    --mini-active-fg: #FFFFFF;
+    --seg-active-bg: rgba(59, 130, 246, 0.9);
+    --seg-active-fg: #FFFFFF;
+    --row-bg: rgba(15, 23, 42, 0.46);
+    --row-border: rgba(255, 255, 255, 0.12);
+    --advice-bg: rgba(30, 58, 138, 0.42);
+    --advice-border: rgba(96, 165, 250, 0.38);
+    --advice-fg: #93C5FD;
+    --input-bg: rgba(15, 23, 42, 0.52);
+    --bar-bg: rgba(148, 163, 184, 0.26);
+    --nav-bg: rgba(15, 23, 42, 0.58);
+    --nav-border: rgba(255, 255, 255, 0.18);
+    --nav-text: #94A3B8;
+    --nav-active-bg: rgba(255, 255, 255, 0.92);
+    --nav-active-fg: #0F172A;
+    --tg-row-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.2) 0%, rgba(2, 132, 199, 0.26) 100%);
+    --tg-row-border: rgba(56, 189, 248, 0.42);
+    --call-row-bg: linear-gradient(135deg, rgba(34, 197, 94, 0.18) 0%, rgba(22, 163, 74, 0.25) 100%);
+    --call-row-border: rgba(74, 222, 128, 0.4);
+    --cc-btn-bg: rgba(30, 41, 59, 0.85);
+    --cc-btn-border: rgba(255, 255, 255, 0.16);
+    --cc-btn-fg: #F8FAFC;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
     height: 100%;
-    background: var(--bg);
+    background-color: var(--bg);
+    background-image: var(--bg-pattern);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 13.5px;
     overflow: hidden;
+    transition: background-color 0.28s ease, color 0.25s ease;
   }
 
   /* KIRISH EKRANI */
@@ -38,6 +202,9 @@
     padding: calc(env(safe-area-inset-top, 16px) + 34px) 20px calc(env(safe-area-inset-bottom, 16px) + 28px);
     z-index: 99999;
     transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  html[data-theme="dark"] #splash-screen {
+    background: linear-gradient(180deg, #090E1C 0%, #132240 100%);
   }
   #splash-screen.hide {
     opacity: 0;
@@ -70,25 +237,25 @@
     font-size: 28px;
     font-weight: 800;
     letter-spacing: -0.6px;
-    color: #0F172A;
+    color: var(--text);
   }
   .splash-sub {
     font-size: 12.5px;
     font-weight: 600;
-    color: #64748B;
+    color: var(--muted);
     margin-top: 5px;
   }
   .splash-dev {
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid #CBD5E1;
+    background: var(--card);
+    border: 1px solid var(--border);
     padding: 8px 18px;
     border-radius: 999px;
     font-size: 12.5px;
     font-weight: 700;
-    color: #1E293B;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    color: var(--text);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   }
-  .splash-dev span { color: #2563EB; }
+  .splash-dev span { color: var(--accent); }
 
   /* JONLI OB-HAVO IKONKA ANIMATSIYALARI */
   @keyframes sunSpinSlow {
@@ -156,7 +323,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     z-index: 9999;
     transition: transform 0.22s ease;
     pointer-events: none;
@@ -191,6 +359,8 @@
   }
   .pill {
     background: var(--card);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 7px 12px;
@@ -200,7 +370,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    box-shadow: 0 2px 5px rgba(15,23,42,0.03);
+    box-shadow: var(--card-shadow), var(--card-inset);
     cursor: pointer;
     max-width: 230px;
   }
@@ -214,11 +384,14 @@
     width: 36px; height: 36px;
     border-radius: 50%;
     background: var(--card);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     border: 1px solid var(--border);
+    color: var(--text);
     display: grid;
     place-items: center;
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(15,23,42,0.03);
+    box-shadow: var(--card-shadow), var(--card-inset);
     flex-shrink: 0;
   }
 
@@ -235,9 +408,12 @@
   }
   .metric-box {
     background: var(--card);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 7px 6px;
+    box-shadow: var(--card-shadow), var(--card-inset);
+    border-radius: 15px;
+    padding: 8px 6px;
     text-align: center;
   }
   .metric-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
@@ -248,7 +424,10 @@
     align-items: center;
     gap: 6px;
     background: var(--card);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     border: 1px solid var(--border);
+    box-shadow: var(--card-shadow), var(--card-inset);
     border-radius: 999px;
     padding: 5px 12px;
     font-size: 11px;
@@ -268,6 +447,9 @@
   .tabs-mini {
     display: flex;
     background: var(--card-soft);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+    border: 1px solid var(--border);
     padding: 3px;
     border-radius: 999px;
     gap: 3px;
@@ -284,9 +466,9 @@
     transition: all 0.2s ease;
   }
   .mini-btn.active {
-    background: #0F172A;
-    color: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    background: var(--mini-active-bg);
+    color: var(--mini-active-fg);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
   }
 
   /* SOATLIK PROGNOZ KARTALARI */
@@ -301,7 +483,10 @@
   .h-item {
     min-width: 76px;
     background: var(--card-soft);
-    border: 1.5px solid transparent;
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--card-inset);
     border-radius: 18px;
     padding: 9px 7px;
     text-align: center;
@@ -312,8 +497,8 @@
     justify-content: space-between;
   }
   .h-item.now {
-    background: #DBEAFE;
-    border-color: #3B82F6;
+    background: var(--card-now);
+    border-color: var(--card-now-border);
   }
   .h-time { font-size: 12px; font-weight: 800; margin-bottom: 5px; }
   .h-prob {
@@ -324,11 +509,15 @@
     font-size: 10px;
     font-weight: 800;
     color: #0284C7;
-    background: rgba(2, 132, 199, 0.12);
+    background: rgba(2, 132, 199, 0.14);
     padding: 2px 6px;
     border-radius: 999px;
     margin-top: 4px;
     line-height: 1.15;
+  }
+  html[data-theme="dark"] .h-prob {
+    color: #38BDF8;
+    background: rgba(56, 189, 248, 0.16);
   }
   .h-val { font-size: 14.5px; font-weight: 800; margin-top: 5px; }
   .h-sub { font-size: 10px; color: var(--muted); }
@@ -337,6 +526,10 @@
   .daily-wrap { display: flex; flex-direction: column; gap: 7px; }
   .d-card {
     background: var(--card-soft);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-inset);
     border-radius: 15px;
     padding: 9px 11px;
     display: grid;
@@ -359,16 +552,17 @@
     color: #0284C7;
     margin-top: 2px;
   }
+  html[data-theme="dark"] .d-prob { color: #38BDF8; }
   .d-lo { font-size: 12.5px; color: var(--muted); text-align: right; font-weight: 600; }
   .d-hi { font-size: 13.5px; font-weight: 800; text-align: right; }
-  .bar-bg { height: 5px; background: #CBD5E1; border-radius: 999px; position: relative; overflow: hidden; }
+  .bar-bg { height: 5px; background: var(--bar-bg); border-radius: 999px; position: relative; overflow: hidden; }
   .bar-fg { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #38BDF8, #F59E0B); }
   .d-more {
     display: none;
     grid-column: 1 / -1;
     padding-top: 7px;
     margin-top: 5px;
-    border-top: 1px solid #CBD5E1;
+    border-top: 1px solid var(--border);
     font-size: 11px;
     color: var(--muted);
     justify-content: space-between;
@@ -388,6 +582,8 @@
   .date-strip::-webkit-scrollbar { display: none; }
   .date-chip {
     background: var(--card);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 6px 11px;
@@ -406,11 +602,13 @@
 
   .map-wrapper {
     position: relative;
-    background: #E6F0FA;
+    background: var(--card);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     border-radius: 20px;
     border: 1px solid var(--border);
     overflow: hidden;
-    box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+    box-shadow: var(--card-shadow), var(--card-inset);
   }
   #uz-canvas {
     width: 100%;
@@ -430,18 +628,20 @@
     width: 35px;
     height: 35px;
     border-radius: 11px;
-    background: rgba(255,255,255,0.96);
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border);
     font-size: 18px;
     font-weight: 800;
     color: var(--text);
     display: grid;
     place-items: center;
-    box-shadow: 0 3px 10px rgba(15,23,42,0.1);
+    box-shadow: 0 3px 10px rgba(15,23,42,0.14);
     cursor: pointer;
   }
   .map-info-bar {
-    background: #FFFFFF;
+    background: var(--card);
     padding: 9px 12px;
     border-top: 1px solid var(--border);
     display: flex;
@@ -468,7 +668,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 5px 8px;
     padding: 8px 12px;
-    background: #F8FAFC;
+    background: var(--row-bg);
     border-top: 1px solid var(--border);
     font-size: 10.5px;
     font-weight: 700;
@@ -483,18 +683,20 @@
     width: 24px;
     height: 9px;
     border-radius: 3px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--border);
     flex-shrink: 0;
   }
 
   /* XABARLAR VA KARTALAR */
   .forecast-msg-card {
     background: var(--card);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     border-radius: 17px;
     padding: 13px;
     border: 1px solid var(--border);
     margin-bottom: 10px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    box-shadow: var(--card-shadow), var(--card-inset);
   }
   .fmc-head {
     display: flex;
@@ -520,8 +722,8 @@
     border-radius: 999px;
   }
   .fmc-row {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: var(--row-bg);
+    border: 1px solid var(--row-border);
     border-radius: 11px;
     padding: 8px 10px;
     margin-top: 7px;
@@ -538,10 +740,10 @@
     font-size: 11.5px;
   }
   .fmc-row.advice {
-    background: #EFF6FF;
-    border-color: #BFDBFE;
+    background: var(--advice-bg);
+    border-color: var(--advice-border);
   }
-  .fmc-row.advice .fmc-row-label { color: #1D4ED8; }
+  .fmc-row.advice .fmc-row-label { color: var(--advice-fg); }
 
   /* SOZLAMALAR VA YORDAM BO'LIMI */
   .set-section-label {
@@ -556,11 +758,13 @@
 
   .set-card {
     background: var(--card);
+    backdrop-filter: blur(var(--blur)) saturate(180%);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
     border-radius: 16px;
     padding: 13px;
     border: 1px solid var(--border);
     margin-bottom: 10px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    box-shadow: var(--card-shadow), var(--card-inset);
   }
   .set-title {
     font-size: 13.5px;
@@ -581,10 +785,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 0;
+    padding: 9px 0;
     border-top: 1px solid var(--border);
   }
-  .set-row:first-of-type { border-top: none; padding-top: 2px; }
+  .set-row:first-of-type { border-top: none; padding-top: 4px; }
   .set-row-lbl { font-size: 12.5px; font-weight: 700; }
   .set-row-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
@@ -600,7 +804,7 @@
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background-color: #CBD5E1;
+    background-color: var(--bar-bg);
     transition: 0.25s;
     border-radius: 999px;
   }
@@ -614,7 +818,7 @@
     background-color: white;
     transition: 0.25s;
     border-radius: 50%;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
   }
   input:checked + .slider-sw { background-color: var(--accent); }
   input:checked + .slider-sw:before { transform: translateX(18px); }
@@ -640,24 +844,31 @@
   .seg-group {
     display: flex;
     background: var(--card-soft);
+    border: 1px solid var(--border);
     padding: 3px;
-    border-radius: 10px;
+    border-radius: 11px;
     gap: 3px;
+    flex-shrink: 0;
   }
   .seg-btn {
     border: none;
     background: transparent;
-    padding: 5px 10px;
+    padding: 5px 9px;
     border-radius: 8px;
     font-size: 11.5px;
     font-weight: 700;
     color: var(--muted);
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
   }
   .seg-btn.active {
-    background: #FFFFFF;
-    color: var(--text);
-    box-shadow: 0 1px 4px rgba(15,23,42,0.08);
+    background: var(--seg-active-bg);
+    color: var(--seg-active-fg);
+    box-shadow: 0 1px 4px rgba(15,23,42,0.12);
   }
 
   /* BOG'LANISH VA DASTURCHI KARTALARI */
@@ -667,7 +878,7 @@
     border-radius: 16px;
     padding: 13px;
     margin-bottom: 10px;
-    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.18);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
   }
   .dev-badge {
     display: inline-block;
@@ -690,20 +901,20 @@
     padding: 9px 11px;
     border-radius: 14px;
     margin-top: 8px;
-    border: 1.5px solid #E2E8F0;
-    background: #F8FAFC;
+    border: 1.5px solid var(--border);
+    background: var(--row-bg);
     transition: transform 0.15s ease;
     cursor: pointer;
   }
   .clean-contact-row:first-of-type { margin-top: 5px; }
   .clean-contact-row:active { transform: scale(0.985); }
   .clean-contact-row.tg-theme {
-    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
-    border-color: #7DD3FC;
+    background: var(--tg-row-bg);
+    border-color: var(--tg-row-border);
   }
   .clean-contact-row.call-theme {
-    background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
-    border-color: #86EFAC;
+    background: var(--call-row-bg);
+    border-color: var(--call-row-border);
   }
   .cc-left {
     display: flex;
@@ -721,14 +932,14 @@
     place-items: center;
     color: #FFFFFF;
     flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
   }
   .cc-icon.tg { background: linear-gradient(135deg, #2AABEE 0%, #229ED9 100%); }
   .cc-icon.call { background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%); }
   .cc-name {
     font-size: 13.5px;
     font-weight: 800;
-    color: #0F172A;
+    color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -740,16 +951,16 @@
     flex-shrink: 0;
   }
   .cc-btn {
-    border: 1px solid #CBD5E1;
-    background: #FFFFFF;
-    color: #0F172A;
+    border: 1px solid var(--cc-btn-border);
+    background: var(--cc-btn-bg);
+    color: var(--cc-btn-fg);
     border-radius: 9px;
     padding: 6px 10px;
     font-size: 11.5px;
     font-weight: 800;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
     white-space: nowrap;
   }
   .cc-btn.tg-fill {
@@ -768,14 +979,14 @@
     padding: 9px 11px;
     border-radius: 11px;
     border: 1.5px solid var(--border);
-    background: #F8FAFC;
+    background: var(--input-bg);
     font-size: 12.5px;
     font-family: inherit;
     color: var(--text);
     outline: none;
     margin-top: 7px;
   }
-  .form-input:focus, .form-textarea:focus { border-color: var(--accent); background: #FFFFFF; }
+  .form-input:focus, .form-textarea:focus { border-color: var(--accent); }
   .form-textarea { min-height: 70px; resize: vertical; }
 
   .faq-item {
@@ -807,20 +1018,22 @@
     bottom: calc(env(safe-area-inset-bottom, 8px) + 8px);
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(12px);
+    background: var(--nav-bg);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border: 1px solid var(--nav-border);
     padding: 5px;
     border-radius: 999px;
     display: flex;
     gap: 4px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25), var(--card-inset);
     z-index: 90;
     max-width: 95vw;
   }
   .nav-btn {
     border: none;
     background: transparent;
-    color: #94A3B8;
+    color: var(--nav-text);
     padding: 8px 11px;
     border-radius: 999px;
     font-size: 12px;
@@ -833,10 +1046,10 @@
     white-space: nowrap;
   }
   .nav-btn.active {
-    background: #FFFFFF;
-    color: #0F172A;
+    background: var(--nav-active-bg);
+    color: var(--nav-active-fg);
     padding: 8px 13px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
   }
   .nav-btn span { display: none; }
   .nav-btn.active span { display: inline; }
@@ -844,7 +1057,9 @@
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(15,23,42,0.45);
+    background: rgba(15,23,42,0.48);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     display: none;
     align-items: flex-end;
     z-index: 200;
@@ -854,6 +1069,9 @@
     width: 100%;
     max-height: 80%;
     background: var(--card);
+    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    border-top: 1px solid var(--border);
     border-radius: 22px 22px 0 0;
     padding: 15px 14px 24px;
     overflow-y: auto;
@@ -863,14 +1081,14 @@
     padding: 9px 12px;
     border-radius: 12px;
     border: 1.5px solid var(--border);
-    background: #F8FAFC;
+    background: var(--input-bg);
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
     margin-bottom: 8px;
     outline: none;
   }
-  .city-search:focus { border-color: var(--accent); background: #FFFFFF; }
+  .city-search:focus { border-color: var(--accent); }
   .city-row {
     padding: 10px 12px;
     border-radius: 12px;
@@ -914,16 +1132,16 @@
   <div id="scr-weather" class="screen active">
     <div class="topbar">
       <button class="pill" onclick="openModal()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);">
           <path d="M12 21s-7-5.686-7-11a7 7 0 1 1 14 0c0 5.314-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
         </svg>
         <span id="ui-city">Ko‘kdala</span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);">
           <polyline points="6 9 12 15 18 9"/>
         </svg>
       </button>
       <button class="circle-btn" onclick="loadForecast(true)" aria-label="Yangilash" title="Yangilash">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
         </svg>
       </button>
@@ -1043,11 +1261,47 @@
     <div class="set-section-label">Ko‘rinish va birliklar</div>
     <div class="set-card">
       <div class="set-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="color:var(--accent);">
           <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
-        Ilova sozlamalari
+        Dizayn va ilova sozlamalari
       </div>
+
+      <!-- DIZAYN USLUBI: KLASSIK / LIQUID GLASS -->
+      <div class="set-row">
+        <div style="min-width:0; flex:1;">
+          <div class="set-row-lbl">Dizayn uslubi</div>
+          <div class="set-row-sub">Klassik yoki shaffof Liquid Glass</div>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" id="style-classic" onclick="setDesignStyle('classic')">Klassik</button>
+          <button class="seg-btn" id="style-glass" onclick="setDesignStyle('glass')">Liquid Glass</button>
+        </div>
+      </div>
+
+      <!-- RANG REJIMI: YORUG' / QORONG'U -->
+      <div class="set-row">
+        <div style="min-width:0; flex:1;">
+          <div class="set-row-lbl">Rang rejimi</div>
+          <div class="set-row-sub">Yorug‘ yoki qorong‘u mavzu</div>
+        </div>
+        <div class="seg-group">
+          <button class="seg-btn active" id="theme-light" onclick="setColorTheme('light')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+            </svg>
+            Yorug‘
+          </button>
+          <button class="seg-btn" id="theme-dark" onclick="setColorTheme('dark')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            Qorong‘u
+          </button>
+        </div>
+      </div>
+
+      <!-- SHAMOL TEZLIGI BIRLIGI -->
       <div class="set-row">
         <div style="min-width:0; flex:1;">
           <div class="set-row-lbl">Shamol tezligi birligi</div>
@@ -1058,6 +1312,8 @@
           <button class="seg-btn" id="unit-ms" onclick="setWindUnit('ms')">m/s</button>
         </div>
       </div>
+
+      <!-- XARITA RADAR ANIMATSIYASI -->
       <div class="set-row">
         <div style="min-width:0; flex:1;">
           <div class="set-row-lbl">Xarita radar animatsiyasi</div>
@@ -1417,12 +1673,14 @@ const UZ_DISTRICTS = [
 const ENSEMBLE_MODELS = ["best_match", "icon_seamless", "gfs_seamless"];
 
 const defaultPrefs = {
+  designStyle: "classic",
+  colorTheme: "light",
   windUnit: "kmh",
   radarAnim: true
 };
 
 let savedPrefs = {};
-try { savedPrefs = JSON.parse(localStorage.getItem("mp_prefs_v1")) || {}; } catch (e) {}
+try { savedPrefs = JSON.parse(localStorage.getItem("mp_prefs_v2")) || {}; } catch (e) {}
 
 let cachedWeather = null;
 try { cachedWeather = JSON.parse(localStorage.getItem("mp_cache_v8")); } catch (e) {}
@@ -1441,8 +1699,19 @@ let appState = {
   prefs: { ...defaultPrefs, ...savedPrefs }
 };
 
+function applyThemeAttributes() {
+  const htmlEl = document.documentElement;
+  htmlEl.setAttribute("data-style", appState.prefs.designStyle || "classic");
+  htmlEl.setAttribute("data-theme", appState.prefs.colorTheme || "light");
+  const metaTheme = document.getElementById("meta-theme-color");
+  if (metaTheme) {
+    metaTheme.setAttribute("content", appState.prefs.colorTheme === "dark" ? "#0B1120" : "#F4F7FB");
+  }
+}
+applyThemeAttributes();
+
 function savePrefs() {
-  try { localStorage.setItem("mp_prefs_v1", JSON.stringify(appState.prefs)); } catch (e) {}
+  try { localStorage.setItem("mp_prefs_v2", JSON.stringify(appState.prefs)); } catch (e) {}
 }
 
 function showToastMsg(text, ms = 2200) {
@@ -1801,7 +2070,7 @@ function renderUI() {
   document.getElementById("ui-wind").textContent = formatWind(cWind);
   document.getElementById("ui-rain").textContent = `${Number(cRain || 0).toFixed(1)} mm`;
 
-  /* SOATLIK PROGNOZ (YOG'INGARCHILIK EHTIMOLI FAQAT MAVJUD BO'LGANDA FOIZDA KO'RINADI) */
+  /* SOATLIK PROGNOZ */
   const hWrap = document.getElementById("ui-hourly");
   hWrap.innerHTML = "";
   for (let i = 0; i < 24; i++) {
@@ -1834,7 +2103,7 @@ function renderUI() {
     hWrap.appendChild(div);
   }
 
-  /* 10 KUNLIK PROGNOZ (YOG'INGARCHILIK EHTIMOLI FAQAT MAVJUD BO'LGANDA FOIZDA KO'RINADI) */
+  /* 10 KUNLIK PROGNOZ */
   const dWrap = document.getElementById("ui-daily");
   dWrap.innerHTML = "";
   const minAll = Math.min(...data.daily.temperature_2m_min);
@@ -1936,14 +2205,14 @@ function render3DayAlerts(data, days) {
       </div>
       <div class="fmc-row">
         <div class="fmc-row-label">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           Ob-havo tavsifi:
         </div>
         <div>${summary}</div>
       </div>
       <div class="fmc-row advice">
         <div class="fmc-row-label">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
           Tavsiya:
         </div>
         <div>${advice}</div>
@@ -1953,13 +2222,35 @@ function render3DayAlerts(data, days) {
   }
 }
 
-/* SOZLAMALAR */
+/* SOZLAMALAR: DIZAYN VA RANG REJIMI */
 function updateSettingsUI() {
   const swAnim = document.getElementById("sw-radar-anim");
   if (swAnim) swAnim.checked = appState.prefs.radarAnim !== false;
 
+  document.getElementById("style-classic")?.classList.toggle("active", appState.prefs.designStyle === "classic");
+  document.getElementById("style-glass")?.classList.toggle("active", appState.prefs.designStyle === "glass");
+
+  document.getElementById("theme-light")?.classList.toggle("active", appState.prefs.colorTheme === "light");
+  document.getElementById("theme-dark")?.classList.toggle("active", appState.prefs.colorTheme === "dark");
+
   document.getElementById("unit-kmh")?.classList.toggle("active", appState.prefs.windUnit === "kmh");
   document.getElementById("unit-ms")?.classList.toggle("active", appState.prefs.windUnit === "ms");
+}
+
+function setDesignStyle(style) {
+  appState.prefs.designStyle = style;
+  applyThemeAttributes();
+  savePrefs();
+  updateSettingsUI();
+  drawUzMap();
+}
+
+function setColorTheme(theme) {
+  appState.prefs.colorTheme = theme;
+  applyThemeAttributes();
+  savePrefs();
+  updateSettingsUI();
+  drawUzMap();
 }
 
 function setWindUnit(u) {
@@ -1980,22 +2271,23 @@ function toggleRadarAnim(val) {
 }
 
 /* XARITA RANGLARI VA CHIZISH */
-function getPrecipFillColor(mm, code, tMax) {
-  if (!mm || mm <= 0.05) return "#FFFFFF";
+function getPrecipFillColor(mm, code, tMax, isDark) {
+  if (!mm || mm <= 0.05) return isDark ? "#1E293B" : "#FFFFFF";
   const isSnow = (code >= 71 && code <= 77) || (tMax <= 1.2);
   if (isSnow) {
-    if (mm <= 2.0) return "#E0F2FE";
-    if (mm <= 6.0) return "#7DD3FC";
+    if (mm <= 2.0) return isDark ? "#0C4A6E" : "#E0F2FE";
+    if (mm <= 6.0) return isDark ? "#0369A1" : "#7DD3FC";
     if (mm <= 15.0) return "#0284C7";
     return "#1E3A8A";
   }
-  if (mm <= 2.0) return "#DCFCE7";
-  if (mm <= 6.0) return "#86EFAC";
+  if (mm <= 2.0) return isDark ? "#14532D" : "#DCFCE7";
+  if (mm <= 6.0) return isDark ? "#166534" : "#86EFAC";
   if (mm <= 15.0) return "#22C55E";
   return "#15803D";
 }
 
-function getPrecipTextColor(mm) {
+function getPrecipTextColor(mm, isDark) {
+  if (isDark) return "#F8FAFC";
   return mm > 6.0 ? "#FFFFFF" : "#0F172A";
 }
 
@@ -2038,9 +2330,11 @@ function drawUzMap() {
   if (!cv) return;
   const ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height;
+  const isDark = appState.prefs.colorTheme === "dark";
+  const seaBg = isDark ? "#0F172A" : "#E6F0FA";
 
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#E6F0FA";
+  ctx.fillStyle = seaBg;
   ctx.fillRect(0, 0, W, H);
 
   const dayIdx = appState.mapDayIdx;
@@ -2051,7 +2345,7 @@ function drawUzMap() {
     const mm = regData && regData.precipitation_sum ? (regData.precipitation_sum[dayIdx] || 0) : 0;
     const code = regData && regData.weather_code ? regData.weather_code[dayIdx] : 3;
     const tMax = regData && regData.temperature_2m_max ? regData.temperature_2m_max[dayIdx] : 10;
-    const fillCol = getPrecipFillColor(mm, code, tMax);
+    const fillCol = getPrecipFillColor(mm, code, tMax, isDark);
     const isSelReg = regName === selReg;
 
     shape.polys.forEach(poly => {
@@ -2065,7 +2359,7 @@ function drawUzMap() {
       ctx.fillStyle = fillCol;
       ctx.fill();
       ctx.lineWidth = isSelReg ? 2.6 : 1.5;
-      ctx.strokeStyle = isSelReg ? "#EF4444" : "#64748B";
+      ctx.strokeStyle = isSelReg ? "#EF4444" : (isDark ? "#475569" : "#64748B");
       ctx.stroke();
     });
 
@@ -2078,10 +2372,10 @@ function drawUzMap() {
           else ctx.lineTo(x, y);
         });
         ctx.closePath();
-        ctx.fillStyle = "#E6F0FA";
+        ctx.fillStyle = seaBg;
         ctx.fill();
         ctx.lineWidth = 1.2;
-        ctx.strokeStyle = "#94A3B8";
+        ctx.strokeStyle = isDark ? "#334155" : "#94A3B8";
         ctx.stroke();
       });
     }
@@ -2095,9 +2389,9 @@ function drawUzMap() {
       const [x1, y1] = mapPt(shiftX, baseY, W, H);
       const [x2, y2] = mapPt(shiftX + 75, baseY - 12, W, H);
       const grad = ctx.createLinearGradient(x1, y1, x2, y2);
-      grad.addColorStop(0, "rgba(2, 132, 199, 0)");
-      grad.addColorStop(0.5, "rgba(2, 132, 199, 0.34)");
-      grad.addColorStop(1, "rgba(2, 132, 199, 0)");
+      grad.addColorStop(0, "rgba(56, 189, 248, 0)");
+      grad.addColorStop(0.5, isDark ? "rgba(56, 189, 248, 0.35)" : "rgba(2, 132, 199, 0.34)");
+      grad.addColorStop(1, "rgba(56, 189, 248, 0)");
       ctx.strokeStyle = grad;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -2130,7 +2424,7 @@ function drawUzMap() {
           ctx.beginPath();
           ctx.moveTo(cx + ox, cy + oy);
           ctx.lineTo(cx + ox - 2, cy + oy + 7);
-          ctx.strokeStyle = mm > 6 ? "rgba(255,255,255,0.85)" : "rgba(21,128,61,0.75)";
+          ctx.strokeStyle = (mm > 6 || isDark) ? "rgba(255,255,255,0.85)" : "rgba(21,128,61,0.75)";
           ctx.lineWidth = 1.7;
           ctx.stroke();
         }
@@ -2165,12 +2459,12 @@ function drawUzMap() {
 
       ctx.beginPath();
       ctx.arc(cx, cy - 10, 3.6, 0, Math.PI * 2);
-      ctx.fillStyle = regName === selReg ? "#EF4444" : "#2563EB";
+      ctx.fillStyle = regName === selReg ? "#EF4444" : "#3B82F6";
       ctx.fill();
 
       ctx.textAlign = "center";
       ctx.font = "bold 12px sans-serif";
-      ctx.fillStyle = getPrecipTextColor(mm);
+      ctx.fillStyle = getPrecipTextColor(mm, isDark);
       ctx.fillText(regName, cx, cy + 4);
       if (mm > 0.05) {
         ctx.font = "700 11px sans-serif";
@@ -2188,7 +2482,7 @@ function drawUzMap() {
 
       ctx.beginPath();
       ctx.arc(x, y, isSelected ? 6.5 : 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = isSelected ? "#EF4444" : "#1D4ED8";
+      ctx.fillStyle = isSelected ? "#EF4444" : "#3B82F6";
       ctx.fill();
       if (isSelected) {
         ctx.lineWidth = 2;
@@ -2198,7 +2492,7 @@ function drawUzMap() {
 
       ctx.textAlign = "left";
       ctx.font = isSelected ? "bold 14px sans-serif" : "600 11.5px sans-serif";
-      ctx.fillStyle = isSelected ? "#B91C1C" : getPrecipTextColor(mm);
+      ctx.fillStyle = isSelected ? (isDark ? "#FCA5A5" : "#B91C1C") : getPrecipTextColor(mm, isDark);
       ctx.fillText(d.name, x + 7, y + 4);
     });
   }
