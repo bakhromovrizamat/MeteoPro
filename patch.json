@@ -1,0 +1,8 @@
+{
+  "version": "1.0.1",
+  "size": "4 KB",
+  "title": "Yangi yangilanish (v1.0.1)",
+  "notes": "• Patch yangilanish tizimi muvaffaqiyatli ulandi\n• Ilova barqarorligi yaxshilandi",
+  "css": "",
+  "js": "console.log('MeteoPro Patch v1.0.1 ishga tushdi!');"
+}
