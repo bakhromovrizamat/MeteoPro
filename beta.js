@@ -1,7 +1,10 @@
 (function () {
+  // Faqat PIN-kod bilan tasdiqlangan qurilmada ishlaydi
+  if (localStorage.getItem("mp_dev_verified") !== "1") return;
+
   window.__mpBetaActive = true;
-  if (window.__mpBeta109Loaded) return;
-  window.__mpBeta109Loaded = true;
+  if (window.__mpBeta110Loaded) return;
+  window.__mpBeta110Loaded = true;
 
   if (!document.getElementById("mpBetaBadge")) {
     var b = document.createElement("div");
