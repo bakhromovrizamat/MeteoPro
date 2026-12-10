@@ -1,7 +1,9 @@
 (function () {
-  if (window.__mpPatch109Loaded) return;
-  window.__mpPatch109Loaded = true;
+  if (window.__mpPatch110Loaded) return;
+  window.__mpPatch110Loaded = true;
 
+  // O'zingizning maxfiy PIN-kodingiz (shu raqamni xohlaganingizga o'zgartirishingiz mumkin)
+  var DEV_PIN = "5002";
   var BETA_JSON_URL = "https://raw.githubusercontent.com/bakhromovrizamat/MeteoPro/main/beta.json";
 
   var oldStyle = document.getElementById("mp-patch-style");
@@ -12,48 +14,52 @@
   style.textContent = `
     #patchTipCard { display: none !important; }
 
-    /* Sozlamalar: Versiya va Beta kanal boshqaruvi */
+    /* Oddiy foydalanuvchilar uchun ko'rinadigan versiya qatori */
+    #mpSimpleVer {
+      margin: 18px auto 92px;
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      user-select: none;
+      cursor: pointer;
+    }
+    #mpSimpleVer span { color: #0284c7; font-weight: 700; }
+
+    /* Faqat PIN kiritilgan qurilmada ochiladigan Beta panel */
     #mpChannelBox {
       margin: 16px 12px 94px;
       padding: 12px 14px;
       border-radius: 16px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
     #mpChannelBox.light { background: #ffffff; color: #0f172a; }
     #mpChannelBox.dark { background: #1e293b; color: #f8fafc; }
-    .mp-ch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .mp-ch-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .mp-ch-title { font-size: 13px; font-weight: 800; }
     .mp-ch-sub { font-size: 11px; opacity: 0.72; margin-top: 2px; }
-    .mp-ch-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .mp-ch-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
     .mp-ch-btn {
       border: none;
-      border-radius: 11px;
-      padding: 8px 10px;
-      font-size: 11.5px;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
     .mp-ch-btn.primary { background: #0284c7; color: #fff; }
     .mp-ch-btn.beta-on { background: rgba(245, 158, 11, 0.18); color: #d97706; }
     .mp-ch-btn.beta-off { background: rgba(16, 185, 129, 0.18); color: #059669; }
+    .mp-ch-btn.lock { background: rgba(148, 163, 184, 0.2); color: inherit; }
 
-    /* Beta yangilanish oynasi */
-    #mpBetaModal {
+    /* PIN va Beta yangilanish oynalari */
+    .mp-overlay {
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.68);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -62,13 +68,13 @@
     }
     .mp-bm-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 330px;
       border-radius: 20px;
       padding: 18px;
       background: #1e293b;
       color: #f8fafc;
       border: 1px solid rgba(245, 158, 11, 0.35);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
     }
     .mp-bm-badge {
       display: inline-block;
@@ -90,6 +96,21 @@
       padding: 10px;
       border-radius: 12px;
       margin-bottom: 14px;
+    }
+    .mp-pin-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #0f172a;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+      outline: none;
     }
     .mp-bm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .mp-bm-btns button {
@@ -122,13 +143,7 @@
       padding: 8px 12px 92px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    .mp-nh-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .mp-nh-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .mp-nh-title { font-size: 15px; font-weight: 800; }
     .mp-nh-date { font-size: 10.5px; opacity: 0.68; }
     .mp-nh-refresh {
@@ -162,12 +177,7 @@
       cursor: pointer;
     }
     .mp-tab-btn.active { background: #0284c7; color: #ffffff; opacity: 1; }
-    .mp-card {
-      border-radius: 15px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
+    .mp-card { border-radius: 15px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid rgba(148, 163, 184, 0.2); }
     .mp-card.light { background: #ffffff; color: #0f172a; }
     .mp-card.dark { background: #1e293b; color: #f8fafc; }
     .mp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -201,13 +211,7 @@
       background: rgba(2, 132, 199, 0.1);
       border-left: 3px solid #0284c7;
     }
-    .mp-acc-card {
-      border-radius: 14px;
-      padding: 9px 11px;
-      margin-bottom: 7px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      cursor: pointer;
-    }
+    .mp-acc-card { border-radius: 14px; padding: 9px 11px; margin-bottom: 7px; border: 1px solid rgba(148, 163, 184, 0.2); cursor: pointer; }
     .mp-acc-card.light { background: #ffffff; color: #0f172a; }
     .mp-acc-card.dark { background: #1e293b; color: #f8fafc; }
     .mp-acc-body { display: none; margin-top: 6px; }
@@ -236,9 +240,49 @@
     return (0.299 * Number(m[0]) + 0.587 * Number(m[1]) + 0.114 * Number(m[2])) < 128;
   }
 
-  // --- BETA KANAL TIZIMI ---
+  // --- YASHIRIN BETA KANAL TIZIMI ---
+  function isDevVerified() {
+    return localStorage.getItem("mp_dev_verified") === "1";
+  }
+
   function isBetaEnabled() {
-    return localStorage.getItem("mp_beta_enabled") === "1";
+    return isDevVerified() && localStorage.getItem("mp_beta_enabled") === "1";
+  }
+
+  function openPinPrompt() {
+    var old = document.getElementById("mpPinModal");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "mpPinModal";
+    m.className = "mp-overlay";
+    m.innerHTML = `
+      <div class="mp-bm-card">
+        <div class="mp-bm-badge">🔐 DASTURCHI RUXSATI</div>
+        <div class="mp-bm-title">Maxfiy PIN-kodni kiriting</div>
+        <div class="mp-bm-meta">Beta sinov rejimi faqat muallif qurilmasi uchun</div>
+        <input id="mpPinField" class="mp-pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="••••" />
+        <div class="mp-bm-btns">
+          <button id="mpPinCancel" style="background:rgba(148,163,184,0.2);color:#e2e8f0">Bekor qilish</button>
+          <button id="mpPinOk" style="background:#f59e0b;color:#fff">Tasdiqlash</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(m);
+    var inp = document.getElementById("mpPinField");
+    setTimeout(function () { inp.focus(); }, 100);
+    document.getElementById("mpPinCancel").onclick = function () { m.remove(); };
+    document.getElementById("mpPinOk").onclick = function () {
+      if ((inp.value || "").trim() === DEV_PIN) {
+        m.remove();
+        localStorage.setItem("mp_dev_verified", "1");
+        localStorage.setItem("mp_beta_enabled", "1");
+        renderSettingsFooter();
+        window.checkBetaPatch(true);
+      } else {
+        inp.value = "";
+        inp.style.borderColor = "#ef4444";
+      }
+    };
   }
 
   function showBetaModal(info, onInstall) {
@@ -246,6 +290,7 @@
     if (old) old.remove();
     var m = document.createElement("div");
     m.id = "mpBetaModal";
+    m.className = "mp-overlay";
     m.innerHTML = `
       <div class="mp-bm-card">
         <div class="mp-bm-badge">🧪 BETA SINOV YANGILANISHI</div>
@@ -280,15 +325,16 @@
         showBetaModal(info, function () {
           localStorage.setItem("mp_beta_ver", info.version);
           if (info.js) new Function(info.js)();
-          renderChannelBox();
+          renderSettingsFooter();
         });
       }
     } catch (e) {
-      if (manual) alert("Beta serverga ulanib bo‘lmadi. Internetni tekshiring.");
+      if (manual) alert("Beta serverga ulanib bo‘lmadi.");
     }
   };
 
   window.toggleBetaChannel = function () {
+    if (!isDevVerified()) return;
     if (isBetaEnabled()) {
       localStorage.removeItem("mp_beta_enabled");
       localStorage.removeItem("mp_beta_ver");
@@ -296,49 +342,83 @@
       location.reload();
     } else {
       localStorage.setItem("mp_beta_enabled", "1");
-      renderChannelBox();
+      renderSettingsFooter();
       window.checkBetaPatch(true);
     }
   };
 
-  function renderChannelBox() {
+  window.lockDevBeta = function () {
+    localStorage.removeItem("mp_dev_verified");
+    localStorage.removeItem("mp_beta_enabled");
+    localStorage.removeItem("mp_beta_ver");
+    localStorage.removeItem("mp_beta_code");
+    location.reload();
+  };
+
+  var tapCount = 0;
+  var tapTimer = null;
+
+  function renderSettingsFooter() {
     var oldVer = document.getElementById("patchSettingsVer");
     if (oldVer) oldVer.remove();
+    var oldSimple = document.getElementById("mpSimpleVer");
+    if (oldSimple) oldSimple.remove();
+    var oldBox = document.getElementById("mpChannelBox");
+    if (oldBox) oldBox.remove();
 
     var screens = document.querySelectorAll(".screen");
     var target = document.getElementById("scr-settings") || screens[screens.length - 1];
     if (!target) return;
 
-    var box = document.getElementById("mpChannelBox");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "mpChannelBox";
-      target.appendChild(box);
+    var stableVer = localStorage.getItem("meteopro_patch_ver") || "1.1.0";
+
+    // Oddiy foydalanuvchilar uchun faqat oddiy versiya yozuvi (Beta tugmasi yo'q!)
+    if (!isDevVerified()) {
+      var simple = document.createElement("div");
+      simple.id = "mpSimpleVer";
+      simple.innerHTML = `MeteoPro • <span>Versiya v${stableVer}</span>`;
+      simple.onclick = function () {
+        tapCount++;
+        if (tapTimer) clearTimeout(tapTimer);
+        tapTimer = setTimeout(function () { tapCount = 0; }, 2000);
+        if (tapCount >= 5) {
+          tapCount = 0;
+          openPinPrompt();
+        }
+      };
+      target.appendChild(simple);
+      return;
     }
-    var cls = isDark() ? "dark" : "light";
-    box.className = cls;
+
+    // Faqat PIN kiritilgan sizning qurilmangizda ko'rinadigan boshqaruv paneli
+    var box = document.createElement("div");
+    box.id = "mpChannelBox";
+    box.className = isDark() ? "dark" : "light";
 
     var betaOn = isBetaEnabled();
-    var stableVer = localStorage.getItem("meteopro_patch_ver") || "1.0.9";
     var betaVer = localStorage.getItem("mp_beta_ver");
 
     box.innerHTML = `
       <div class="mp-ch-row">
         <div>
-          <div class="mp-ch-title">${betaOn ? "🧪 Beta sinov rejimi yoqilgan" : "🛡️ Rasmiy (Asosiy) versiya"}</div>
+          <div class="mp-ch-title">${betaOn ? "🧪 Beta sinov rejimi (Shaxsiy)" : "🛡️ Rasmiy rejim (Shaxsiy)"}</div>
           <div class="mp-ch-sub">Joriy versiya: <b>v${betaOn && betaVer ? betaVer : stableVer}</b></div>
         </div>
         <span class="mp-pill ${betaOn ? "warn" : "green"}">${betaOn ? "BETA" : "STABLE"}</span>
       </div>
       <div class="mp-ch-actions">
         <button class="mp-ch-btn ${betaOn ? "beta-off" : "beta-on"}" onclick="window.toggleBetaChannel()">
-          ${betaOn ? "🛡️ Rasmiyga qaytish" : "🧪 Betaga o‘tish"}
+          ${betaOn ? "🛡️ Rasmiyga" : "🧪 Betaga"}
         </button>
         <button class="mp-ch-btn primary" onclick="window.checkBetaPatch(true)">
           🔄 Tekshirish
         </button>
+        <button class="mp-ch-btn lock" onclick="window.lockDevBeta()">
+          🔒 Yopish
+        </button>
       </div>
     `;
+    target.appendChild(box);
   }
 
   // --- ASOSIY (STABLE) YADRO FUNKSIYALAR ---
@@ -617,7 +697,7 @@
   };
 
   setTimeout(function () {
-    renderChannelBox();
+    renderSettingsFooter();
     if (isBetaEnabled()) {
       var cachedBeta = localStorage.getItem("mp_beta_code");
       if (cachedBeta) {
