@@ -1,6 +1,6 @@
 (function () {
-  if (window.__mpPatch107Loaded) return;
-  window.__mpPatch107Loaded = true;
+  if (window.__mpPatch108Loaded) return;
+  window.__mpPatch108Loaded = true;
 
   var oldStyle = document.getElementById("mp-patch-style");
   if (oldStyle) oldStyle.remove();
@@ -21,23 +21,21 @@
     }
     #patchSettingsVer span { color: #0284c7; font-weight: 700; }
 
-    /* 3D Ob-havo ikonkalari */
     .w3d-wrap {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       vertical-align: middle;
       line-height: 1;
-      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.18));
+      filter: drop-shadow(0 5px 10px rgba(15, 23, 42, 0.16));
     }
     .w3d-hero { animation: w3dFloat 4.2s ease-in-out infinite; }
-    .w3d-inline { margin-right: 4px; filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.15)); }
+    .w3d-inline { margin-right: 4px; }
     @keyframes w3dFloat {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-4px) scale(1.03); }
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
 
-    /* Ixcham Xabarlar & Sinoptik Tahlil dizayni */
     #mpNewsHub {
       padding: 8px 12px 92px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -49,7 +47,7 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    .mp-nh-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .mp-nh-title { font-size: 15px; font-weight: 800; }
     .mp-nh-date { font-size: 10.5px; opacity: 0.68; }
     .mp-nh-refresh {
       border: none;
@@ -62,7 +60,6 @@
       cursor: pointer;
     }
 
-    /* Segment Tablar */
     .mp-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -82,35 +79,22 @@
       color: inherit;
       opacity: 0.72;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
     .mp-tab-btn.active {
       background: #0284c7;
       color: #ffffff;
       opacity: 1;
-      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.3);
     }
 
-    /* Kartochkalar */
     .mp-card {
       border-radius: 15px;
       padding: 10px 12px;
       margin-bottom: 8px;
       border: 1px solid rgba(148, 163, 184, 0.2);
-      backdrop-filter: blur(10px);
     }
-    .mp-card.light {
-      background: rgba(255, 255, 255, 0.94);
-      color: #0f172a;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
-    }
-    .mp-card.dark {
-      background: rgba(30, 41, 59, 0.78);
-      color: #f8fafc;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-    }
+    .mp-card.light { background: #ffffff; color: #0f172a; }
+    .mp-card.dark { background: #1e293b; color: #f8fafc; }
 
-    /* 2 ustunli tezkor grid */
     .mp-grid2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -122,13 +106,12 @@
       padding: 9px 10px;
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
-    .mp-mini.light { background: rgba(255, 255, 255, 0.94); color: #0f172a; }
-    .mp-mini.dark { background: rgba(30, 41, 59, 0.78); color: #f8fafc; }
+    .mp-mini.light { background: #ffffff; color: #0f172a; }
+    .mp-mini.dark { background: #1e293b; color: #f8fafc; }
     .mp-mini-lbl { font-size: 10px; font-weight: 700; opacity: 0.7; margin-bottom: 3px; }
     .mp-mini-val { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
     .mp-mini-sub { font-size: 10.5px; line-height: 1.3; opacity: 0.85; }
 
-    /* 3 ustunli sirkulyatsiya strip */
     .mp-grid3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -141,13 +124,12 @@
       text-align: center;
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
-    .mp-idx-box.light { background: rgba(255, 255, 255, 0.94); color: #0f172a; }
-    .mp-idx-box.dark { background: rgba(30, 41, 59, 0.78); color: #f8fafc; }
+    .mp-idx-box.light { background: #ffffff; color: #0f172a; }
+    .mp-idx-box.dark { background: #1e293b; color: #f8fafc; }
     .mp-idx-name { font-size: 10px; font-weight: 800; opacity: 0.68; }
     .mp-idx-num { font-size: 13px; font-weight: 800; margin: 2px 0; color: #0284c7; }
     .mp-idx-tag { font-size: 9.5px; font-weight: 700; opacity: 0.85; }
 
-    /* Status badge & matnlar */
     .mp-row-head {
       display: flex;
       align-items: center;
@@ -167,12 +149,7 @@
     .mp-pill.cold { background: rgba(99, 102, 241, 0.18); color: #6366f1; }
     .mp-pill.green { background: rgba(16, 185, 129, 0.16); color: #059669; }
 
-    .mp-text-sm {
-      font-size: 11.5px;
-      line-height: 1.38;
-      opacity: 0.88;
-      margin-top: 5px;
-    }
+    .mp-text-sm { font-size: 11.5px; line-height: 1.38; opacity: 0.88; margin-top: 5px; }
     .mp-uz-chip {
       font-size: 11.2px;
       line-height: 1.36;
@@ -183,7 +160,6 @@
       border-left: 3px solid #0284c7;
     }
 
-    /* Akkordeon sirkulyatsiya kartalari */
     .mp-acc-card {
       border-radius: 14px;
       padding: 9px 11px;
@@ -191,13 +167,11 @@
       border: 1px solid rgba(148, 163, 184, 0.2);
       cursor: pointer;
     }
-    .mp-acc-card.light { background: rgba(255, 255, 255, 0.94); color: #0f172a; }
-    .mp-acc-card.dark { background: rgba(30, 41, 59, 0.78); color: #f8fafc; }
-    .mp-acc-sub { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+    .mp-acc-card.light { background: #ffffff; color: #0f172a; }
+    .mp-acc-card.dark { background: #1e293b; color: #f8fafc; }
     .mp-acc-body { display: none; margin-top: 6px; }
     .mp-acc-card.open .mp-acc-body { display: block; }
 
-    /* Ixcham bildirishnomalar */
     .mp-orig-bar {
       width: 100%;
       border: none;
@@ -220,24 +194,23 @@
   `;
   document.head.appendChild(style);
 
-  // 3D Realistik ob-havo ikonkalari
   var uid = 0;
   function svg3d(type, sz) {
     uid++;
     var p = "w3_" + uid + "_";
-    var sun = `<defs><radialGradient id="${p}sg" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="45%" stop-color="#FDE047"/><stop offset="85%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></radialGradient><radialGradient id="${p}gl" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(253,224,71,0.65)"/><stop offset="70%" stop-color="rgba(251,146,60,0.15)"/><stop offset="100%" stop-color="rgba(251,146,60,0)"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#${p}gl)"/><circle cx="32" cy="32" r="17" fill="url(#${p}sg)"/><ellipse cx="26" cy="25" rx="6" ry="3.5" transform="rotate(-25 26 25)" fill="rgba(255,255,255,0.65)"/>`;
+    var sun = `<defs><radialGradient id="${p}sg" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFFBEB"/><stop offset="45%" stop-color="#FDE047"/><stop offset="85%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></radialGradient></defs><circle cx="32" cy="32" r="18" fill="url(#${p}sg)"/><ellipse cx="26" cy="25" rx="6" ry="3.5" transform="rotate(-25 26 25)" fill="rgba(255,255,255,0.65)"/>`;
     var cloudDefs = `<linearGradient id="${p}c1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="60%" stop-color="#F1F5F9"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient><linearGradient id="${p}c2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>`;
     var cloudBody = `<path d="M18 46h28a11 11 0 0 0 1.5-21.9A15 15 0 0 0 18.8 20 12.5 12.5 0 0 0 18 46z" fill="url(#${p}c1)"/><ellipse cx="27" cy="22" rx="8" ry="4.5" fill="rgba(255,255,255,0.85)"/>`;
-    var darkCloud = `<linearGradient id="${p}dc" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="50%" stop-color="#64748B"/><stop offset="100%" stop-color="#334155"/></linearGradient><path d="M17 42h30a10.5 10.5 0 0 0 1.4-20.9A14.5 14.5 0 0 0 20.2 17 12 12 0 0 0 17 42z" fill="url(#${p}dc)"/><ellipse cx="27" cy="19" rx="8" ry="4" fill="rgba(255,255,255,0.45)"/>`;
-    var drops = `<linearGradient id="${p}dr" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#BAE6FD"/><stop offset="50%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0369A1"/></linearGradient><path d="M22 46c0 3.5-2.5 5.5-2.5 5.5S17 49.5 17 46a2.5 2.5 0 0 1 5 0z" fill="url(#${p}dr)"/><path d="M34 48c0 3.5-2.5 5.5-2.5 5.5S29 51.5 29 48a2.5 2.5 0 0 1 5 0z" fill="url(#${p}dr)"/><path d="M45 45c0 3.5-2.5 5.5-2.5 5.5S40 48.5 40 45a2.5 2.5 0 0 1 5 0z" fill="url(#${p}dr)"/>`;
+    var darkCloud = `<linearGradient id="${p}dc" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="50%" stop-color="#64748B"/><stop offset="100%" stop-color="#334155"/></linearGradient><path d="M17 42h30a10.5 10.5 0 0 0 1.4-20.9A14.5 14.5 0 0 0 20.2 17 12 12 0 0 0 17 42z" fill="url(#${p}dc)"/>`;
+    var drops = `<path d="M22 46c0 3.5-2.5 5.5-2.5 5.5S17 49.5 17 46a2.5 2.5 0 0 1 5 0z" fill="#0EA5E9"/><path d="M34 48c0 3.5-2.5 5.5-2.5 5.5S29 51.5 29 48a2.5 2.5 0 0 1 5 0z" fill="#0EA5E9"/><path d="M45 45c0 3.5-2.5 5.5-2.5 5.5S40 48.5 40 45a2.5 2.5 0 0 1 5 0z" fill="#0EA5E9"/>`;
     var inner = "";
     if (type === "sun") inner = sun;
-    else if (type === "moon") inner = `<defs><radialGradient id="${p}mn" cx="30%" cy="25%" r="75%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#64748B"/></radialGradient></defs><circle cx="32" cy="32" r="26" fill="rgba(186,230,253,0.18)"/><path d="M39 14a18 18 0 1 0 13 30.5A15.5 15.5 0 0 1 39 14z" fill="url(#${p}mn)"/><circle cx="49" cy="18" r="1.8" fill="#FEF08A"/><circle cx="53" cy="27" r="1.2" fill="#E0F2FE"/>`;
-    else if (type === "partly") inner = `<defs>${cloudDefs}<radialGradient id="${p}ps" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="50%" stop-color="#FACC15"/><stop offset="100%" stop-color="#EA580C"/></radialGradient></defs><circle cx="43" cy="22" r="17" fill="rgba(253,224,71,0.35)"/><circle cx="43" cy="22" r="11.5" fill="url(#${p}ps)"/>${cloudBody}`;
+    else if (type === "moon") inner = `<path d="M39 14a18 18 0 1 0 13 30.5A15.5 15.5 0 0 1 39 14z" fill="#E2E8F0"/><circle cx="49" cy="18" r="1.8" fill="#FEF08A"/>`;
+    else if (type === "partly") inner = `<defs>${cloudDefs}</defs><circle cx="43" cy="22" r="12" fill="#FACC15"/>${cloudBody}`;
     else if (type === "cloud") inner = `<defs>${cloudDefs}</defs><path d="M25 36h23a8.5 8.5 0 0 0 1-16.9A11.5 11.5 0 0 0 27 16a9.5 9.5 0 0 0-2 20z" fill="url(#${p}c2)"/>${cloudBody}`;
-    else if (type === "sunrain") inner = `<defs>${cloudDefs}<radialGradient id="${p}sr" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="55%" stop-color="#FACC15"/><stop offset="100%" stop-color="#EA580C"/></radialGradient></defs><circle cx="44" cy="20" r="11" fill="url(#${p}sr)"/><path d="M17 42h30a10.5 10.5 0 0 0 1.4-20.9A14.5 14.5 0 0 0 20.2 17 12 12 0 0 0 17 42z" fill="url(#${p}c1)"/>${drops}`;
+    else if (type === "sunrain") inner = `<defs>${cloudDefs}</defs><circle cx="44" cy="20" r="11" fill="#FACC15"/><path d="M17 42h30a10.5 10.5 0 0 0 1.4-20.9A14.5 14.5 0 0 0 20.2 17 12 12 0 0 0 17 42z" fill="url(#${p}c1)"/>${drops}`;
     else if (type === "rain") inner = `<defs>${darkCloud}</defs>${drops}`;
-    else if (type === "storm") inner = `<defs>${darkCloud}<linearGradient id="${p}lt" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#FACC15"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs><polygon points="33,34 25,47 32,47 28,59 42,43 34,43 38,34" fill="url(#${p}lt)"/>`;
+    else if (type === "storm") inner = `<defs>${darkCloud}</defs><polygon points="33,34 25,47 32,47 28,59 42,43 34,43 38,34" fill="#FACC15"/>`;
     else if (type === "snow") inner = `<defs>${cloudDefs}</defs><path d="M17 42h30a10.5 10.5 0 0 0 1.4-20.9A14.5 14.5 0 0 0 20.2 17 12 12 0 0 0 17 42z" fill="url(#${p}c1)"/><g fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.4"><circle cx="21" cy="49" r="2.6"/><circle cx="32" cy="52" r="2.6"/><circle cx="43" cy="48" r="2.6"/></g>`;
     else inner = `<defs>${cloudDefs}</defs><rect x="10" y="20" width="44" height="5.5" rx="2.7" fill="url(#${p}c1)"/><rect x="15" y="30" width="38" height="5.5" rx="2.7" fill="url(#${p}c2)"/><rect x="11" y="40" width="42" height="5.5" rx="2.7" fill="url(#${p}c1)"/>`;
     return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" style="display:block">${inner}</svg>`;
@@ -251,30 +224,23 @@
     if (busy) return;
     busy = true;
     try {
-      var oldTip = document.getElementById("patchTipCard");
-      if (oldTip) oldTip.remove();
-      var all = document.querySelectorAll("div,span,p,i,b,strong");
+      var homeRoot = document.querySelector(".screen") || document.body;
+      var all = homeRoot.querySelectorAll("div,span,p,i,b,strong");
       for (var i = 0; i < all.length; i++) {
         var el = all[i];
-        if (el.closest("nav,.nav,.bottom-nav,#patchModal,#patchSettingsVer,#proRadarWrap,#mpNewsHub")) continue;
-        if (el.children.length > 0 && !el.dataset.w3d) continue;
-        var raw = (el.dataset.w3dRaw || el.textContent || "").trim();
-        if (!raw || !RX.test(raw)) continue;
+        if (el.children.length > 0) continue;
+        var raw = (el.textContent || "").trim();
+        if (!raw || raw.length > 35 || !RX.test(raw)) continue;
         RX.lastIndex = 0;
-        if (el.dataset.w3dDone === raw && el.querySelector(".w3d-wrap")) continue;
         var fs = parseFloat(window.getComputedStyle(el).fontSize) || 16;
         var pure = raw.replace(RX, "").trim() === "";
         if (pure) {
           var m = raw.match(RX);
           var tp = MAP[m[0]] || "partly";
-          var sz = fs >= 38 ? 82 : (fs >= 20 ? 32 : 22);
+          var sz = fs >= 38 ? 80 : (fs >= 20 ? 30 : 22);
           var cls = fs >= 38 ? "w3d-wrap w3d-hero" : "w3d-wrap";
-          el.dataset.w3dRaw = raw;
-          el.dataset.w3dDone = raw;
           el.innerHTML = `<span class="${cls}">${svg3d(tp, sz)}</span>`;
-        } else if (raw.length < 45) {
-          el.dataset.w3dRaw = raw;
-          el.dataset.w3dDone = raw;
+        } else {
           el.innerHTML = raw.replace(RX, function (ch) {
             return `<span class="w3d-wrap w3d-inline">${svg3d(MAP[ch] || "partly", 20)}</span>`;
           });
@@ -287,7 +253,7 @@
 
   function ensureSettingsVer() {
     var existing = document.getElementById("patchSettingsVer");
-    var ver = localStorage.getItem("meteopro_patch_ver") || "1.0.7";
+    var ver = localStorage.getItem("meteopro_patch_ver") || "1.0.8";
     if (existing) {
       existing.innerHTML = `MeteoPro • <span>Versiya v${ver}</span> (tekshirish)`;
       return;
@@ -405,7 +371,6 @@
             <div class="mp-mini-sub">${wDir1} • Hozir ${tNow}°C</div>
           </div>
         </div>
-
         <div class="mp-card ${cls}">
           <div class="mp-row-head">
             <span class="mp-title-sm">🇺🇿 O‘zbekistonga ta’siri (72 soat)</span>
@@ -415,7 +380,6 @@
         </div>
       `;
 
-      // 3 ta Global Sirkulyatsiya
       var ninoSst = (md && md[0] && md[0].hourly && md[0].hourly.sea_surface_temperature[0]) || 26.5;
       var ninoAnom = (ninoSst - 26.5).toFixed(1);
       var ninoShort = ninoAnom >= 0.5 ? "El-Ninyo" : (ninoAnom <= -0.5 ? "La-Ninya" : "Neytral");
@@ -464,43 +428,32 @@
             <div class="mp-idx-tag">${naoShort}</div>
           </div>
         </div>
-
         <div class="mp-acc-card ${cls} open" onclick="this.classList.toggle('open')">
           <div class="mp-row-head">
             <span class="mp-title-sm">1. El-Ninyo / La-Ninya (ENSO)</span>
             <span class="mp-pill ${ninoPill}">${ninoShort} ▾</span>
           </div>
-          <div class="mp-acc-body">
-            <div class="mp-uz-chip">🇺🇿 ${ninoUz}</div>
-          </div>
+          <div class="mp-acc-body"><div class="mp-uz-chip">🇺🇿 ${ninoUz}</div></div>
         </div>
-
         <div class="mp-acc-card ${cls}" onclick="this.classList.toggle('open')">
           <div class="mp-row-head">
             <span class="mp-title-sm">2. Hind okeani dipoli (IOD)</span>
             <span class="mp-pill ${iodPill}">${iodShort} ▾</span>
           </div>
-          <div class="mp-acc-body">
-            <div class="mp-uz-chip">🇺🇿 ${iodUz}</div>
-          </div>
+          <div class="mp-acc-body"><div class="mp-uz-chip">🇺🇿 ${iodUz}</div></div>
         </div>
-
         <div class="mp-acc-card ${cls}" onclick="this.classList.toggle('open')">
           <div class="mp-row-head">
             <span class="mp-title-sm">3. Atlantika sirkulyatsiyasi (NAO)</span>
             <span class="mp-pill ${naoPill}">${naoShort} ▾</span>
           </div>
-          <div class="mp-acc-body">
-            <div class="mp-uz-chip">🇺🇿 ${naoUz}</div>
-          </div>
+          <div class="mp-acc-body"><div class="mp-uz-chip">🇺🇿 ${naoUz}</div></div>
         </div>
       `;
 
       pFlows.innerHTML = flowsHtml;
       pCirc.innerHTML = circHtml;
-      try {
-        localStorage.setItem(key, JSON.stringify({ flows: flowsHtml, circ: circHtml }));
-      } catch (e) {}
+      try { localStorage.setItem(key, JSON.stringify({ flows: flowsHtml, circ: circHtml })); } catch (e) {}
     } catch (err) {
       pFlows.innerHTML = `<div class="mp-card ${cls}"><div class="mp-text-sm">⚠️ Ma’lumot yuklanmadi. <b>Yangilash</b> tugmasini bosing.</div></div>`;
     }
@@ -516,7 +469,7 @@
     if (!newsScr) return;
 
     var oldHub = document.getElementById("mpNewsHub");
-    if (oldHub && oldHub.dataset.ver === "1.0.7") return;
+    if (oldHub && oldHub.dataset.ver === "1.0.8") return;
 
     var cls = isDark() ? "dark" : "light";
     var savedOrigNodes = [];
@@ -527,7 +480,12 @@
       }
       oldHub.remove();
     } else {
-      while (newsScr.firstChild) savedOrigNodes.push(newsScr.firstChild);
+      var kids = Array.prototype.slice.call(newsScr.childNodes);
+      for (var k = 0; k < kids.length; k++) {
+        var node = kids[k];
+        if (node.nodeType === 1 && (node.tagName === "SCRIPT" || node.tagName === "STYLE")) continue;
+        savedOrigNodes.push(node);
+      }
     }
 
     var origWrap = document.createElement("div");
@@ -552,7 +510,7 @@
 
     var hub = document.createElement("div");
     hub.id = "mpNewsHub";
-    hub.dataset.ver = "1.0.7";
+    hub.dataset.ver = "1.0.8";
     hub.innerHTML = `
       <div class="mp-nh-top">
         <div>
@@ -577,17 +535,12 @@
     upgradeIcons();
     ensureSettingsVer();
     initCompactNews();
-  }, 400);
+  }, 500);
 
+  var debTimer = null;
   var obs = new MutationObserver(function () {
-    upgradeIcons();
-    initCompactNews();
+    if (debTimer) clearTimeout(debTimer);
+    debTimer = setTimeout(upgradeIcons, 250);
   });
-  obs.observe(document.body, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ["class", "style"]
-  });
+  obs.observe(document.body, { childList: true, subtree: true });
 })();
