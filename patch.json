@@ -1,8 +1,8 @@
 {
-  "version": "1.0.2",
-  "size": "6 KB",
-  "title": "Yangi funksiya (v1.0.2)",
-  "notes": "• Asosiy ekranga kunlik ob-havo tavsiyasi qo‘shildi\n• Versiya va tezkor yangilash tugmasi (v1.0.2) qo‘shildi",
-  "css": "#patchTipCard{margin:10px 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(2,132,199,0.14),rgba(56,189,248,0.08));border:1px solid rgba(2,132,199,0.25);display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:sans-serif;animation:patchFade 0.4s ease}#patchTipText{font-size:12.5px;line-height:1.4;font-weight:500}#patchVerPill{padding:5px 10px;border-radius:99px;background:#0284c7;color:#fff;font-size:11px;font-weight:700;border:none;cursor:pointer;white-space:nowrap}@keyframes patchFade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}",
-  "js": "setTimeout(function(){if(document.getElementById('patchTipCard'))return;var scr=document.querySelector('.screen');if(!scr)return;var txt=scr.innerText||'';var m=txt.match(/(-?\\d+)\\s*°/);var t=m?parseInt(m[1],10):15;var tip='🌤️ Ob-havo mo‘tadil, sayr uchun qulay kun.';if(txt.toLowerCase().indexOf('yomg')!==-1||txt.toLowerCase().indexOf('rain')!==-1){tip='☔ Yomg‘ir ehtimoli bor — soyabon olishni unutmang!';}else if(t<=5){tip='🧥 Havo salqin ('+t+'°C) — issiqroq kiyinib chiqing.';}else if(t>=28){tip='🕶️ Issiq havo ('+t+'°C) — ko‘proq suv iching va quyoshdan saqlaning.';}var card=document.createElement('div');card.id='patchTipCard';card.innerHTML='<div id=\"patchTipText\">'+tip+'</div><button id=\"patchVerPill\" onclick=\"window.checkForPatch && window.checkForPatch(true)\">v1.0.2 🔄</button>';scr.insertBefore(card,scr.firstChild);},800);"
+  "version": "1.0.3",
+  "size": "3 KB",
+  "title": "Sozlamalar yangilandi (v1.0.3)",
+  "notes": "• Asosiy ekrandagi kunlik tavsiya olib tashlandi\n• Dastur versiyasi Sozlamalar bo‘limining eng pastiga joylashtirildi",
+  "css": "#patchTipCard{display:none!important}#patchSettingsVer{margin:20px auto 95px;padding:10px 16px;text-align:center;font-size:12px;font-weight:600;color:#64748b;cursor:pointer;user-select:none}#patchSettingsVer span{color:#0284c7;font-weight:700}",
+  "js": "setTimeout(function(){var old=document.getElementById('patchTipCard');if(old)old.remove();if(document.getElementById('patchSettingsVer'))return;var screens=document.querySelectorAll('.screen');var target=document.getElementById('scr-settings')||screens[screens.length-1];if(!target)return;var ver=localStorage.getItem('meteopro_patch_ver')||'1.0.3';var box=document.createElement('div');box.id='patchSettingsVer';box.innerHTML='MeteoPro • <span>Versiya v'+ver+'</span> (tekshirish)';box.onclick=function(){if(window.checkForPatch)window.checkForPatch(true);};target.appendChild(box);},600);"
 }
