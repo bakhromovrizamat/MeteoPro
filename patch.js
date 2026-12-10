@@ -1,14 +1,16 @@
 (function () {
-  if (window.__mpPatch106Loaded) return;
-  window.__mpPatch106Loaded = true;
+  if (window.__mpPatch107Loaded) return;
+  window.__mpPatch107Loaded = true;
 
-  // 1. CSS stillarni qo'shish
+  var oldStyle = document.getElementById("mp-patch-style");
+  if (oldStyle) oldStyle.remove();
+
   var style = document.createElement("style");
   style.id = "mp-patch-style";
   style.textContent = `
     #patchTipCard { display: none !important; }
     #patchSettingsVer {
-      margin: 20px auto 95px;
+      margin: 18px auto 92px;
       padding: 10px 16px;
       text-align: center;
       font-size: 12px;
@@ -18,6 +20,8 @@
       user-select: none;
     }
     #patchSettingsVer span { color: #0284c7; font-weight: 700; }
+
+    /* 3D Ob-havo ikonkalari */
     .w3d-wrap {
       display: inline-flex;
       align-items: center;
@@ -32,77 +36,129 @@
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-4px) scale(1.03); }
     }
+
+    /* Ixcham Xabarlar & Sinoptik Tahlil dizayni */
     #mpNewsHub {
-      padding: 10px 12px 96px;
+      padding: 8px 12px 92px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    .mp-nh-head {
+    .mp-nh-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .mp-nh-title { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
-    .mp-nh-sub { font-size: 11px; opacity: 0.72; margin-top: 2px; }
-    .mp-nh-btn {
+    .mp-nh-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .mp-nh-date { font-size: 10.5px; opacity: 0.68; }
+    .mp-nh-refresh {
       border: none;
-      border-radius: 12px;
-      padding: 7px 11px;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(2, 132, 199, 0.16);
+      color: #0284c7;
+      cursor: pointer;
+    }
+
+    /* Segment Tablar */
+    .mp-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 10px;
+      background: rgba(148, 163, 184, 0.16);
+    }
+    .mp-tab-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 8px;
       font-size: 11.5px;
       font-weight: 700;
-      background: #0284c7;
-      color: #fff;
+      background: transparent;
+      color: inherit;
+      opacity: 0.72;
       cursor: pointer;
-      white-space: nowrap;
+      transition: all 0.2s ease;
     }
+    .mp-tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      opacity: 1;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Kartochkalar */
     .mp-card {
-      border-radius: 16px;
-      padding: 12px 13px;
-      margin-bottom: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 15px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
       backdrop-filter: blur(10px);
     }
     .mp-card.light {
       background: rgba(255, 255, 255, 0.94);
       color: #0f172a;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
     }
     .mp-card.dark {
-      background: rgba(30, 41, 59, 0.82);
+      background: rgba(30, 41, 59, 0.78);
       color: #f8fafc;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     }
-    .mp-sec-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #0284c7;
-      margin-bottom: 6px;
+
+    /* 2 ustunli tezkor grid */
+    .mp-grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .mp-mini {
+      border-radius: 14px;
+      padding: 9px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .mp-mini.light { background: rgba(255, 255, 255, 0.94); color: #0f172a; }
+    .mp-mini.dark { background: rgba(30, 41, 59, 0.78); color: #f8fafc; }
+    .mp-mini-lbl { font-size: 10px; font-weight: 700; opacity: 0.7; margin-bottom: 3px; }
+    .mp-mini-val { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+    .mp-mini-sub { font-size: 10.5px; line-height: 1.3; opacity: 0.85; }
+
+    /* 3 ustunli sirkulyatsiya strip */
+    .mp-grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .mp-idx-box {
+      border-radius: 13px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .mp-idx-box.light { background: rgba(255, 255, 255, 0.94); color: #0f172a; }
+    .mp-idx-box.dark { background: rgba(30, 41, 59, 0.78); color: #f8fafc; }
+    .mp-idx-name { font-size: 10px; font-weight: 800; opacity: 0.68; }
+    .mp-idx-num { font-size: 13px; font-weight: 800; margin: 2px 0; color: #0284c7; }
+    .mp-idx-tag { font-size: 9.5px; font-weight: 700; opacity: 0.85; }
+
+    /* Status badge & matnlar */
+    .mp-row-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
     }
-    .mp-row {
-      padding: 9px 0;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-    }
-    .mp-row:first-of-type { border-top: none; padding-top: 2px; }
-    .mp-row:last-of-type { padding-bottom: 0; }
-    .mp-row-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .mp-name { font-size: 13px; font-weight: 700; }
+    .mp-title-sm { font-size: 12.5px; font-weight: 700; }
     .mp-pill {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 99px;
       white-space: nowrap;
     }
@@ -110,22 +166,44 @@
     .mp-pill.warn { background: rgba(245, 158, 11, 0.18); color: #d97706; }
     .mp-pill.cold { background: rgba(99, 102, 241, 0.18); color: #6366f1; }
     .mp-pill.green { background: rgba(16, 185, 129, 0.16); color: #059669; }
-    .mp-desc { font-size: 12px; line-height: 1.45; opacity: 0.9; }
-    .mp-uz {
-      font-size: 11.8px;
-      line-height: 1.42;
+
+    .mp-text-sm {
+      font-size: 11.5px;
+      line-height: 1.38;
+      opacity: 0.88;
       margin-top: 5px;
-      padding: 6px 9px;
-      border-radius: 10px;
-      background: rgba(2, 132, 199, 0.1);
     }
-    .mp-orig-toggle {
+    .mp-uz-chip {
+      font-size: 11.2px;
+      line-height: 1.36;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(2, 132, 199, 0.1);
+      border-left: 3px solid #0284c7;
+    }
+
+    /* Akkordeon sirkulyatsiya kartalari */
+    .mp-acc-card {
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      cursor: pointer;
+    }
+    .mp-acc-card.light { background: rgba(255, 255, 255, 0.94); color: #0f172a; }
+    .mp-acc-card.dark { background: rgba(30, 41, 59, 0.78); color: #f8fafc; }
+    .mp-acc-sub { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+    .mp-acc-body { display: none; margin-top: 6px; }
+    .mp-acc-card.open .mp-acc-body { display: block; }
+
+    /* Ixcham bildirishnomalar */
+    .mp-orig-bar {
       width: 100%;
-      text-align: left;
       border: none;
       background: transparent;
       color: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -135,14 +213,14 @@
     }
     #mpOrigInner {
       margin-top: 8px;
-      max-height: 170px;
+      max-height: 140px;
       overflow-y: auto;
-      font-size: 12px;
+      font-size: 11.5px;
     }
   `;
   document.head.appendChild(style);
 
-  // 2. 3D Realistik ob-havo ikonkalari
+  // 3D Realistik ob-havo ikonkalari
   var uid = 0;
   function svg3d(type, sz) {
     uid++;
@@ -207,13 +285,16 @@
     }
   }
 
-  // 3. Sozlamalar bo'limi pastiga versiya raqamini qo'yish
   function ensureSettingsVer() {
-    if (document.getElementById("patchSettingsVer")) return;
+    var existing = document.getElementById("patchSettingsVer");
+    var ver = localStorage.getItem("meteopro_patch_ver") || "1.0.7";
+    if (existing) {
+      existing.innerHTML = `MeteoPro • <span>Versiya v${ver}</span> (tekshirish)`;
+      return;
+    }
     var screens = document.querySelectorAll(".screen");
     var target = document.getElementById("scr-settings") || screens[screens.length - 1];
     if (!target) return;
-    var ver = localStorage.getItem("meteopro_patch_ver") || "1.0.6";
     var box = document.createElement("div");
     box.id = "patchSettingsVer";
     box.innerHTML = `MeteoPro • <span>Versiya v${ver}</span> (tekshirish)`;
@@ -223,7 +304,6 @@
     target.appendChild(box);
   }
 
-  // 4. Xabarlar bo'limi: Sovuq havo oqimlari va 3 ta Global sirkulyatsiya
   function isDark() {
     var bg = window.getComputedStyle(document.body).backgroundColor || "";
     var m = bg.match(/\d+/g);
@@ -241,21 +321,43 @@
     return String(n.getDate()).padStart(2, "0") + "." + String(n.getMonth() + 1).padStart(2, "0") + "." + n.getFullYear();
   }
 
+  window.switchMpTab = function (tab) {
+    var t1 = document.getElementById("mpTabBtn1");
+    var t2 = document.getElementById("mpTabBtn2");
+    var p1 = document.getElementById("mpPaneFlows");
+    var p2 = document.getElementById("mpPaneCirc");
+    if (!t1 || !t2 || !p1 || !p2) return;
+    if (tab === "flows") {
+      t1.classList.add("active");
+      t2.classList.remove("active");
+      p1.style.display = "block";
+      p2.style.display = "none";
+    } else {
+      t2.classList.add("active");
+      t1.classList.remove("active");
+      p2.style.display = "block";
+      p1.style.display = "none";
+    }
+  };
+
   async function loadSynopticData(force) {
-    var body = document.getElementById("mpSynopticBody");
-    if (!body) return;
-    var key = "mp_synoptic_v2_" + todayStr();
+    var pFlows = document.getElementById("mpPaneFlows");
+    var pCirc = document.getElementById("mpPaneCirc");
+    if (!pFlows || !pCirc) return;
+
+    var key = "mp_syn_compact_" + todayStr();
     if (!force) {
       try {
-        var cached = localStorage.getItem(key);
-        if (cached) {
-          body.innerHTML = cached;
+        var cached = JSON.parse(localStorage.getItem(key) || "null");
+        if (cached && cached.flows && cached.circ) {
+          pFlows.innerHTML = cached.flows;
+          pCirc.innerHTML = cached.circ;
           return;
         }
       } catch (e) {}
     }
 
-    body.innerHTML = `<div style="text-align:center;padding:18px;font-size:12.5px;opacity:0.75">🛰️ Bugungi global sirkulyatsiya va havo oqimlari tahlil qilinmoqda...</div>`;
+    pFlows.innerHTML = `<div style="text-align:center;padding:16px;font-size:12px;opacity:0.75">🛰️ Havo oqimlari tahlil qilinmoqda...</div>`;
     var cls = isDark() ? "dark" : "light";
 
     try {
@@ -272,120 +374,135 @@
       var aral = fd[0], north = fd[1], sw = fd[2], uz = fd[3], azores = fd[4], iceland = fd[5];
 
       var tNow = Math.round(uz.current.temperature_2m);
-      var tMinArr = uz.daily.temperature_2m_min;
-      var tMaxArr = uz.daily.temperature_2m_max;
-      var min5 = Math.min.apply(null, tMinArr);
-      var drop = Math.round(tMaxArr[0] - min5);
+      var min5 = Math.min.apply(null, uz.daily.temperature_2m_min);
+      var drop = Math.round(uz.daily.temperature_2m_max[0] - min5);
       var coldGateT = Math.round(Math.min(aral.daily.temperature_2m_min[1], north.daily.temperature_2m_min[1]));
 
-      var coldStatus = "", coldPill = "", coldText = "", coldUz = "";
-      if (drop >= 6 || coldGateT <= -4) {
-        coldStatus = "Sovuq oqim yaqinlashmoqda";
-        coldPill = "cold";
-        coldText = `Shimoli-g‘arbiy (Orol/Ural) va Shimoliy (Qozog‘iston) yo‘laklarda harorat ${coldGateT}°C gacha pasayib, sovuq antitsiklon janubga siljimoqda.`;
-        coldUz = `🇺🇿 <b>O‘zbekistonga ta’siri:</b> Yaqin 48–72 soat ichida havo harorati ${drop}°C gacha pasayishi, shimoliy va markaziy hududlarda shamol kuchayishi kutilmoqda.`;
-      } else {
-        coldStatus = "Kuchli sovuq xavfi past";
-        coldPill = "green";
-        coldText = `Ural va Qozog‘iston dashtlarida keskin Arktika yorib kirishi kuzatilmayapti (minimal fon ${coldGateT}°C).`;
-        coldUz = `🇺🇿 <b>O‘zbekistonga ta’siri:</b> Havo massalari barqaror, keskin sovib ketish ehtimoli past; kechasi va kunduzi mavsumiy me’yor saqlanadi.`;
-      }
+      var isCold = drop >= 6 || coldGateT <= -4;
+      var coldBadge = isCold ? "Yaqinlashmoqda" : "Xavf past";
+      var coldPill = isCold ? "cold" : "green";
+      var coldUz = isCold
+        ? `Yaqin 48–72 soatda Orol–Ural yo‘lagidan sovuq oqim kirib, harorat ${drop}°C ga pasayishi mumkin.`
+        : `Ural va Qozog‘iston yo‘lagida keskin sovuq yorib kirishi yo‘q; harorat mavsumiy me’yorda saqlanadi.`;
 
       var wDir1 = windDir(uz.daily.wind_direction_10m_dominant[1]);
       var wSpd1 = Math.round(uz.daily.wind_speed_10m_max[1]);
       var rain3 = Math.round((uz.daily.precipitation_sum[1] + uz.daily.precipitation_sum[2] + sw.daily.precipitation_sum[1]) * 10) / 10;
+      var flowNote = rain3 >= 1.5
+        ? `Kaspiy–Eron nam oqimi bilan qo‘shilib, 72 soatda ${rain3} mm gacha yog‘in keltirishi mumkin.`
+        : `Asosan quruq kontinental havo oqimi ustun; yog‘ingarchilik ehtimoli past.`;
 
-      var flow1 = `<b>1. Asosiy oqim (${wDir1}):</b> Tezligi ${wSpd1} km/soat gacha; `;
-      if (rain3 >= 1.5) {
-        flow1 += `Janubi-g‘arbiy Kaspiy-Eron nam sikloni bilan qo‘shilib, respublika bo‘ylab ${rain3} mm gacha yog‘ingarchilik olib kelishi mumkin.`;
-      } else {
-        flow1 += `quruq kontinental havo massasi ustunlik qilib, asosan ochiq va o‘zgaruvchan bulutli ob-havo saqlanadi.`;
-      }
-      var flow2 = `<b>2. Qozog‘iston–Orol yo‘lagi:</b> Harorat diapazoni ${Math.round(aral.daily.temperature_2m_min[2])}°C .. +${Math.round(aral.daily.temperature_2m_max[2])}°C; ${windDir(aral.daily.wind_direction_10m_dominant[2])} esuvchi kuchsiz oqimlar kirib kelishi kutilmoqda.`;
+      var flowsHtml = `
+        <div class="mp-grid2">
+          <div class="mp-mini ${cls}">
+            <div class="mp-mini-lbl">❄️ SOVUQ OQIM FONI</div>
+            <div class="mp-mini-val">${coldGateT}°C <span class="mp-pill ${coldPill}" style="font-size:9.5px">${coldBadge}</span></div>
+            <div class="mp-mini-sub">Orol va Qozog‘iston shimoliy yo‘lagi</div>
+          </div>
+          <div class="mp-mini ${cls}">
+            <div class="mp-mini-lbl">🌬️ KIRUVCHI OQIM</div>
+            <div class="mp-mini-val">${wSpd1} km/s</div>
+            <div class="mp-mini-sub">${wDir1} • Hozir ${tNow}°C</div>
+          </div>
+        </div>
 
+        <div class="mp-card ${cls}">
+          <div class="mp-row-head">
+            <span class="mp-title-sm">🇺🇿 O‘zbekistonga ta’siri (72 soat)</span>
+            <span class="mp-pill blue">Yog‘in: ${rain3} mm</span>
+          </div>
+          <div class="mp-uz-chip">${coldUz} ${flowNote}</div>
+        </div>
+      `;
+
+      // 3 ta Global Sirkulyatsiya
       var ninoSst = (md && md[0] && md[0].hourly && md[0].hourly.sea_surface_temperature[0]) || 26.5;
       var ninoAnom = (ninoSst - 26.5).toFixed(1);
-      var ninoPhase = ninoAnom >= 0.5 ? "El-Ninyo fazasi" : (ninoAnom <= -0.5 ? "La-Ninya fazasi" : "Neytral faza");
+      var ninoShort = ninoAnom >= 0.5 ? "El-Ninyo" : (ninoAnom <= -0.5 ? "La-Ninya" : "Neytral");
       var ninoPill = ninoAnom >= 0.5 ? "warn" : (ninoAnom <= -0.5 ? "cold" : "blue");
       var ninoUz = ninoAnom >= 0.5
-        ? "Tinch okeani ekvatorial qismi isishi natijasida Markaziy Osiyoda namlik tashilishi faollashadi va yog‘ingarchilik ehtimoli oshadi."
+        ? "Tinch okeani isishi Markaziy Osiyoda namlik tashilishini va yog‘in ehtimolini oshiradi."
         : (ninoAnom <= -0.5
-          ? "La-Ninya ta’sirida O‘zbekistonda quruqroq antitsiklonik ob-havo va haroratning keskin tebranishlari tez-tez kuzatiladi."
-          : `Tinch okeani harorati me’yorda (${ninoSst.toFixed(1)}°C); O‘zbekiston iqlimiga mahalliy sinoptik jarayonlar asosiy ta’sir ko‘rsatmoqda.`);
+          ? "La-Ninya ta’sirida O‘zbekistonda quruqroq ob-havo va harorat tebranishlari kuchayadi."
+          : `Niño 3.4 (${ninoSst.toFixed(1)}°C) me’yorda; O‘zbekiston ob-havosini mahalliy oqimlar belgilamoqda.`);
 
       var iodW = (md && md[1] && md[1].hourly && md[1].hourly.sea_surface_temperature[0]) || 28.2;
       var iodE = (md && md[2] && md[2].hourly && md[2].hourly.sea_surface_temperature[0]) || 28.0;
       var dmi = (iodW - iodE).toFixed(2);
-      var iodPhase = dmi >= 0.35 ? "Musbat IOD" : (dmi <= -0.35 ? "Manfiy IOD" : "Muvozanatli IOD");
+      var iodShort = dmi >= 0.35 ? "Musbat" : (dmi <= -0.35 ? "Manfiy" : "Barqaror");
       var iodPill = dmi >= 0.35 ? "blue" : (dmi <= -0.35 ? "warn" : "green");
       var iodUz = dmi >= 0.35
-        ? "G‘arbiy Hind okeani iliqroq; Arab dengizidan janubi-g‘arbiy nam oqimlar Qashqadaryo, Surxondaryo va Samarqand tomon yo‘nalishi kuchaygan."
+        ? "Arab dengizidan janubi-g‘arbiy nam oqimlar O‘zbekiston janubi va markaziga faol kirib keladi."
         : (dmi <= -0.35
-          ? "Sharqiy Hind okeani faol; O‘zbekiston janubiga kirib keluvchi tropik namlik oqimi sustlashgan."
-          : `Hind okeani dipoli barqaror (farq ${dmi}°C); janubiy hududlarda namlik oqimi o‘rtacha darajada.`);
+          ? "Sharqiy Hind okeani faollashgan; janubdan kiruvchi namlik oqimi susaygan."
+          : `G‘arb (${iodW.toFixed(1)}°C) va Sharq (${iodE.toFixed(1)}°C) farqi barqaror; namlik oqimi o‘rtacha.`);
 
       var pDiff = Math.round(azores.current.surface_pressure - iceland.current.surface_pressure);
-      var naoPhase = pDiff >= 22 ? "Musbat NAO" : (pDiff <= 10 ? "Manfiy NAO" : "O‘zgaruvchan NAO");
+      var naoShort = pDiff >= 22 ? "Musbat" : (pDiff <= 10 ? "Manfiy" : "O‘zgaruvchan");
       var naoPill = pDiff <= 10 ? "cold" : (pDiff >= 22 ? "green" : "blue");
       var naoUz = pDiff <= 10
-        ? "Atlantika g‘arbiy oqimlari susaygan (blokirovka); Shimoliy Yevropa va Sibir sovuq havo oqimlarining O‘zbekistonga tushish xavfi yuqori."
+        ? "Atlantika oqimi bloklangan; Sibir va Shimoliy Yevropa sovuq havo massalari O‘zbekistonga tushishi mumkin."
         : (pDiff >= 22
-          ? "Atlantika siklonlari shimoldan o‘tmoqda; O‘zbekistonga nisbatan yumshoq g‘arbiy havo oqimlari kirib keladi."
-          : `Azor–Islandiya bosim farqi ${pDiff} gPa; g‘arbiy va shimoli-g‘arbiy havo oqimlari navbatma-navbat almashib turibdi.`);
+          ? "Atlantika siklonlari shimoldan o‘tmoqda; O‘zbekistonga yumshoq g‘arbiy oqimlar kiradi."
+          : `Azor–Islandiya bosim farqi ${pDiff} gPa; g‘arbiy va shimoli-g‘arbiy oqimlar almashib turibdi.`);
 
-      var html = `
-        <div class="mp-card ${cls}">
-          <div class="mp-sec-label">
-            <span>❄️ Sovuq va kiruvchi havo oqimlari</span>
-            <span class="mp-pill ${coldPill}">${coldStatus}</span>
+      var circHtml = `
+        <div class="mp-grid3">
+          <div class="mp-idx-box ${cls}">
+            <div class="mp-idx-name">EL-NINYO</div>
+            <div class="mp-idx-num">${ninoAnom >= 0 ? "+" : ""}${ninoAnom}°C</div>
+            <div class="mp-idx-tag">${ninoShort}</div>
           </div>
-          <div class="mp-desc">${coldText}</div>
-          <div class="mp-uz">${coldUz}</div>
-          <div class="mp-row" style="margin-top:8px">
-            <div class="mp-row-top">
-              <span class="mp-name">🌬️ O‘zbekistonga kirib keluvchi oqimlar (72 soat)</span>
-              <span class="mp-pill blue">Hozir: ${tNow}°C</span>
-            </div>
-            <div class="mp-desc">${flow1}<br>${flow2}</div>
+          <div class="mp-idx-box ${cls}">
+            <div class="mp-idx-name">HIND DIPOLI</div>
+            <div class="mp-idx-num">${dmi >= 0 ? "+" : ""}${dmi}°C</div>
+            <div class="mp-idx-tag">${iodShort}</div>
+          </div>
+          <div class="mp-idx-box ${cls}">
+            <div class="mp-idx-name">ATLANTIKA</div>
+            <div class="mp-idx-num">${pDiff} gPa</div>
+            <div class="mp-idx-tag">${naoShort}</div>
           </div>
         </div>
 
-        <div class="mp-card ${cls}">
-          <div class="mp-sec-label">
-            <span>🌍 Global Iqlim Sirkulyatsiyalari</span>
-            <span>Kunlik tahlil</span>
+        <div class="mp-acc-card ${cls} open" onclick="this.classList.toggle('open')">
+          <div class="mp-row-head">
+            <span class="mp-title-sm">1. El-Ninyo / La-Ninya (ENSO)</span>
+            <span class="mp-pill ${ninoPill}">${ninoShort} ▾</span>
           </div>
-          <div class="mp-row">
-            <div class="mp-row-top">
-              <span class="mp-name">1. El-Ninyo / La-Ninya (ENSO)</span>
-              <span class="mp-pill ${ninoPill}">${ninoPhase} (${ninoAnom >= 0 ? "+" : ""}${ninoAnom}°C)</span>
-            </div>
-            <div class="mp-desc">Niño 3.4 okean yuzasi harorati: <b>${ninoSst.toFixed(1)}°C</b> (ECMWF/NOAA).</div>
-            <div class="mp-uz">🇺🇿 ${ninoUz}</div>
+          <div class="mp-acc-body">
+            <div class="mp-uz-chip">🇺🇿 ${ninoUz}</div>
           </div>
-          <div class="mp-row">
-            <div class="mp-row-top">
-              <span class="mp-name">2. Hind okeani dipoli (IOD)</span>
-              <span class="mp-pill ${iodPill}">${iodPhase} (${dmi >= 0 ? "+" : ""}${dmi}°C)</span>
-            </div>
-            <div class="mp-desc">G‘arbiy (${iodW.toFixed(1)}°C) va Sharqiy (${iodE.toFixed(1)}°C) Hind okeani harorat farqi.</div>
-            <div class="mp-uz">🇺🇿 ${iodUz}</div>
+        </div>
+
+        <div class="mp-acc-card ${cls}" onclick="this.classList.toggle('open')">
+          <div class="mp-row-head">
+            <span class="mp-title-sm">2. Hind okeani dipoli (IOD)</span>
+            <span class="mp-pill ${iodPill}">${iodShort} ▾</span>
           </div>
-          <div class="mp-row">
-            <div class="mp-row-top">
-              <span class="mp-name">3. Atlantika sirkulyatsiyasi (NAO)</span>
-              <span class="mp-pill ${naoPill}">${naoPhase} (${pDiff} gPa)</span>
-            </div>
-            <div class="mp-desc">Azor (${Math.round(azores.current.surface_pressure)} gPa) – Islandiya (${Math.round(iceland.current.surface_pressure)} gPa) bosim farqi.</div>
-            <div class="mp-uz">🇺🇿 ${naoUz}</div>
+          <div class="mp-acc-body">
+            <div class="mp-uz-chip">🇺🇿 ${iodUz}</div>
+          </div>
+        </div>
+
+        <div class="mp-acc-card ${cls}" onclick="this.classList.toggle('open')">
+          <div class="mp-row-head">
+            <span class="mp-title-sm">3. Atlantika sirkulyatsiyasi (NAO)</span>
+            <span class="mp-pill ${naoPill}">${naoShort} ▾</span>
+          </div>
+          <div class="mp-acc-body">
+            <div class="mp-uz-chip">🇺🇿 ${naoUz}</div>
           </div>
         </div>
       `;
 
-      body.innerHTML = html;
-      try { localStorage.setItem(key, html); } catch (e) {}
+      pFlows.innerHTML = flowsHtml;
+      pCirc.innerHTML = circHtml;
+      try {
+        localStorage.setItem(key, JSON.stringify({ flows: flowsHtml, circ: circHtml }));
+      } catch (e) {}
     } catch (err) {
-      body.innerHTML = `<div class="mp-card ${cls}"><div class="mp-desc">⚠️ Jonli sinoptik ma’lumot yuklanmadi. <b>Yangilash</b> tugmasini qayta bosing.</div></div>`;
+      pFlows.innerHTML = `<div class="mp-card ${cls}"><div class="mp-text-sm">⚠️ Ma’lumot yuklanmadi. <b>Yangilash</b> tugmasini bosing.</div></div>`;
     }
   }
 
@@ -396,15 +513,30 @@
   function initCompactNews() {
     var screens = document.querySelectorAll(".screen");
     var newsScr = document.getElementById("scr-alerts") || document.getElementById("scr-news") || screens[2];
-    if (!newsScr || document.getElementById("mpNewsHub")) return;
+    if (!newsScr) return;
+
+    var oldHub = document.getElementById("mpNewsHub");
+    if (oldHub && oldHub.dataset.ver === "1.0.7") return;
 
     var cls = isDark() ? "dark" : "light";
+    var savedOrigNodes = [];
+    if (oldHub) {
+      var prevOrig = oldHub.querySelector("#mpOrigInner");
+      if (prevOrig) {
+        while (prevOrig.firstChild) savedOrigNodes.push(prevOrig.firstChild);
+      }
+      oldHub.remove();
+    } else {
+      while (newsScr.firstChild) savedOrigNodes.push(newsScr.firstChild);
+    }
+
     var origWrap = document.createElement("div");
     origWrap.className = "mp-card " + cls;
+    origWrap.style.marginTop = "8px";
 
     var toggleBtn = document.createElement("button");
-    toggleBtn.className = "mp-orig-toggle";
-    toggleBtn.innerHTML = `<span>📩 Ilova bildirishnomalari (ixcham)</span><span>▾</span>`;
+    toggleBtn.className = "mp-orig-bar";
+    toggleBtn.innerHTML = `<span>📩 Ilova xabarlari</span><span>▾</span>`;
 
     var inner = document.createElement("div");
     inner.id = "mpOrigInner";
@@ -415,31 +547,28 @@
 
     origWrap.appendChild(toggleBtn);
     origWrap.appendChild(inner);
-
-    while (newsScr.firstChild) {
-      inner.appendChild(newsScr.firstChild);
-    }
-    if (!inner.textContent.trim()) {
-      origWrap.style.display = "none";
-    }
+    savedOrigNodes.forEach(function (n) { inner.appendChild(n); });
+    if (!inner.textContent.trim()) origWrap.style.display = "none";
 
     var hub = document.createElement("div");
     hub.id = "mpNewsHub";
+    hub.dataset.ver = "1.0.7";
     hub.innerHTML = `
-      <div class="mp-nh-head">
+      <div class="mp-nh-top">
         <div>
-          <div class="mp-nh-title">📡 Sinoptik Tahlil & Xabarlar</div>
-          <div class="mp-nh-sub">Har kunlik yangilanish • ${todayStr()}</div>
+          <div class="mp-nh-title">📡 Sinoptik Tahlil</div>
+          <div class="mp-nh-date">Kunlik model tahlili • ${todayStr()}</div>
         </div>
-        <button class="mp-nh-btn" onclick="window.refreshMpSynoptic()">🔄 Yangilash</button>
+        <button class="mp-nh-refresh" onclick="window.refreshMpSynoptic()">🔄 Yangilash</button>
       </div>
+      <div class="mp-tabs">
+        <button id="mpTabBtn1" class="mp-tab-btn active" onclick="window.switchMpTab('flows')">❄️ Havo oqimlari</button>
+        <button id="mpTabBtn2" class="mp-tab-btn" onclick="window.switchMpTab('circ')">🌍 Sirkulyatsiyalar</button>
+      </div>
+      <div id="mpPaneFlows"></div>
+      <div id="mpPaneCirc" style="display:none"></div>
     `;
     hub.appendChild(origWrap);
-
-    var synBody = document.createElement("div");
-    synBody.id = "mpSynopticBody";
-    hub.appendChild(synBody);
-
     newsScr.appendChild(hub);
     loadSynopticData(false);
   }
