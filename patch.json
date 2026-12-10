@@ -1,8 +1,8 @@
 {
-  "version": "1.0.1",
-  "size": "4 KB",
-  "title": "Yangi yangilanish (v1.0.1)",
-  "notes": "• Patch yangilanish tizimi muvaffaqiyatli ulandi\n• Ilova barqarorligi yaxshilandi",
-  "css": "",
-  "js": "console.log('MeteoPro Patch v1.0.1 ishga tushdi!');"
+  "version": "1.0.2",
+  "size": "6 KB",
+  "title": "Yangi funksiya (v1.0.2)",
+  "notes": "• Asosiy ekranga kunlik ob-havo tavsiyasi qo‘shildi\n• Versiya va tezkor yangilash tugmasi (v1.0.2) qo‘shildi",
+  "css": "#patchTipCard{margin:10px 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(2,132,199,0.14),rgba(56,189,248,0.08));border:1px solid rgba(2,132,199,0.25);display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:sans-serif;animation:patchFade 0.4s ease}#patchTipText{font-size:12.5px;line-height:1.4;font-weight:500}#patchVerPill{padding:5px 10px;border-radius:99px;background:#0284c7;color:#fff;font-size:11px;font-weight:700;border:none;cursor:pointer;white-space:nowrap}@keyframes patchFade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}",
+  "js": "setTimeout(function(){if(document.getElementById('patchTipCard'))return;var scr=document.querySelector('.screen');if(!scr)return;var txt=scr.innerText||'';var m=txt.match(/(-?\\d+)\\s*°/);var t=m?parseInt(m[1],10):15;var tip='🌤️ Ob-havo mo‘tadil, sayr uchun qulay kun.';if(txt.toLowerCase().indexOf('yomg')!==-1||txt.toLowerCase().indexOf('rain')!==-1){tip='☔ Yomg‘ir ehtimoli bor — soyabon olishni unutmang!';}else if(t<=5){tip='🧥 Havo salqin ('+t+'°C) — issiqroq kiyinib chiqing.';}else if(t>=28){tip='🕶️ Issiq havo ('+t+'°C) — ko‘proq suv iching va quyoshdan saqlaning.';}var card=document.createElement('div');card.id='patchTipCard';card.innerHTML='<div id=\"patchTipText\">'+tip+'</div><button id=\"patchVerPill\" onclick=\"window.checkForPatch && window.checkForPatch(true)\">v1.0.2 🔄</button>';scr.insertBefore(card,scr.firstChild);},800);"
 }
