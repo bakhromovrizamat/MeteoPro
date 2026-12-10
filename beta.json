@@ -1,0 +1,7 @@
+{
+  "version": "1.0.9-beta.1",
+  "size": "4 KB",
+  "title": "MeteoPro Beta Sinov (v1.0.9-beta.1)",
+  "notes": "• Beta sinov kanali ishga tushirildi\n• Yangi funksiyalar endi asosiy ilovaga tegmasdan shu yerda tekshiriladi",
+  "js": "var u='https://raw.githubusercontent.com/bakhromovrizamat/MeteoPro/main/beta.js';fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error();return r.text();}).then(function(c){localStorage.setItem('mp_beta_code',c);new Function(c)();}).catch(function(){var s=localStorage.getItem('mp_beta_code');if(s)new Function(s)();});"
+}
