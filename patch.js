@@ -1,6 +1,8 @@
 (function () {
-  if (window.__mpPatch108Loaded) return;
-  window.__mpPatch108Loaded = true;
+  if (window.__mpPatch109Loaded) return;
+  window.__mpPatch109Loaded = true;
+
+  var BETA_JSON_URL = "https://raw.githubusercontent.com/bakhromovrizamat/MeteoPro/main/beta.json";
 
   var oldStyle = document.getElementById("mp-patch-style");
   if (oldStyle) oldStyle.remove();
@@ -9,18 +11,97 @@
   style.id = "mp-patch-style";
   style.textContent = `
     #patchTipCard { display: none !important; }
-    #patchSettingsVer {
-      margin: 18px auto 92px;
-      padding: 10px 16px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: #64748b;
-      cursor: pointer;
-      user-select: none;
-    }
-    #patchSettingsVer span { color: #0284c7; font-weight: 700; }
 
+    /* Sozlamalar: Versiya va Beta kanal boshqaruvi */
+    #mpChannelBox {
+      margin: 16px 12px 94px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    #mpChannelBox.light { background: #ffffff; color: #0f172a; }
+    #mpChannelBox.dark { background: #1e293b; color: #f8fafc; }
+    .mp-ch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mp-ch-title { font-size: 13px; font-weight: 800; }
+    .mp-ch-sub { font-size: 11px; opacity: 0.72; margin-top: 2px; }
+    .mp-ch-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mp-ch-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mp-ch-btn.primary { background: #0284c7; color: #fff; }
+    .mp-ch-btn.beta-on { background: rgba(245, 158, 11, 0.18); color: #d97706; }
+    .mp-ch-btn.beta-off { background: rgba(16, 185, 129, 0.18); color: #059669; }
+
+    /* Beta yangilanish oynasi */
+    #mpBetaModal {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .mp-bm-card {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 20px;
+      padding: 18px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .mp-bm-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+    .mp-bm-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .mp-bm-meta { font-size: 11.5px; opacity: 0.72; margin-bottom: 10px; }
+    .mp-bm-notes {
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-line;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .mp-bm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mp-bm-btns button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 3D Ob-havo ikonkalari */
     .w3d-wrap {
       display: inline-flex;
       align-items: center;
@@ -36,6 +117,7 @@
       50% { transform: translateY(-4px); }
     }
 
+    /* Ixcham Xabarlar & Sinoptik Tahlil */
     #mpNewsHub {
       padding: 8px 12px 92px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -59,7 +141,6 @@
       color: #0284c7;
       cursor: pointer;
     }
-
     .mp-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -80,12 +161,7 @@
       opacity: 0.72;
       cursor: pointer;
     }
-    .mp-tab-btn.active {
-      background: #0284c7;
-      color: #ffffff;
-      opacity: 1;
-    }
-
+    .mp-tab-btn.active { background: #0284c7; color: #ffffff; opacity: 1; }
     .mp-card {
       border-radius: 15px;
       padding: 10px 12px;
@@ -94,61 +170,27 @@
     }
     .mp-card.light { background: #ffffff; color: #0f172a; }
     .mp-card.dark { background: #1e293b; color: #f8fafc; }
-
-    .mp-grid2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .mp-mini {
-      border-radius: 14px;
-      padding: 9px 10px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
+    .mp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .mp-mini { border-radius: 14px; padding: 9px 10px; border: 1px solid rgba(148, 163, 184, 0.2); }
     .mp-mini.light { background: #ffffff; color: #0f172a; }
     .mp-mini.dark { background: #1e293b; color: #f8fafc; }
     .mp-mini-lbl { font-size: 10px; font-weight: 700; opacity: 0.7; margin-bottom: 3px; }
     .mp-mini-val { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
     .mp-mini-sub { font-size: 10.5px; line-height: 1.3; opacity: 0.85; }
-
-    .mp-grid3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .mp-idx-box {
-      border-radius: 13px;
-      padding: 8px 6px;
-      text-align: center;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
+    .mp-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .mp-idx-box { border-radius: 13px; padding: 8px 6px; text-align: center; border: 1px solid rgba(148, 163, 184, 0.2); }
     .mp-idx-box.light { background: #ffffff; color: #0f172a; }
     .mp-idx-box.dark { background: #1e293b; color: #f8fafc; }
     .mp-idx-name { font-size: 10px; font-weight: 800; opacity: 0.68; }
     .mp-idx-num { font-size: 13px; font-weight: 800; margin: 2px 0; color: #0284c7; }
     .mp-idx-tag { font-size: 9.5px; font-weight: 700; opacity: 0.85; }
-
-    .mp-row-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
+    .mp-row-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .mp-title-sm { font-size: 12.5px; font-weight: 700; }
-    .mp-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 99px;
-      white-space: nowrap;
-    }
+    .mp-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
     .mp-pill.blue { background: rgba(14, 165, 233, 0.16); color: #0284c7; }
     .mp-pill.warn { background: rgba(245, 158, 11, 0.18); color: #d97706; }
     .mp-pill.cold { background: rgba(99, 102, 241, 0.18); color: #6366f1; }
     .mp-pill.green { background: rgba(16, 185, 129, 0.16); color: #059669; }
-
     .mp-text-sm { font-size: 11.5px; line-height: 1.38; opacity: 0.88; margin-top: 5px; }
     .mp-uz-chip {
       font-size: 11.2px;
@@ -159,7 +201,6 @@
       background: rgba(2, 132, 199, 0.1);
       border-left: 3px solid #0284c7;
     }
-
     .mp-acc-card {
       border-radius: 14px;
       padding: 9px 11px;
@@ -171,7 +212,6 @@
     .mp-acc-card.dark { background: #1e293b; color: #f8fafc; }
     .mp-acc-body { display: none; margin-top: 6px; }
     .mp-acc-card.open .mp-acc-body { display: block; }
-
     .mp-orig-bar {
       width: 100%;
       border: none;
@@ -185,15 +225,123 @@
       cursor: pointer;
       padding: 0;
     }
-    #mpOrigInner {
-      margin-top: 8px;
-      max-height: 140px;
-      overflow-y: auto;
-      font-size: 11.5px;
-    }
+    #mpOrigInner { margin-top: 8px; max-height: 140px; overflow-y: auto; font-size: 11.5px; }
   `;
   document.head.appendChild(style);
 
+  function isDark() {
+    var bg = window.getComputedStyle(document.body).backgroundColor || "";
+    var m = bg.match(/\d+/g);
+    if (!m || m.length < 3) return true;
+    return (0.299 * Number(m[0]) + 0.587 * Number(m[1]) + 0.114 * Number(m[2])) < 128;
+  }
+
+  // --- BETA KANAL TIZIMI ---
+  function isBetaEnabled() {
+    return localStorage.getItem("mp_beta_enabled") === "1";
+  }
+
+  function showBetaModal(info, onInstall) {
+    var old = document.getElementById("mpBetaModal");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "mpBetaModal";
+    m.innerHTML = `
+      <div class="mp-bm-card">
+        <div class="mp-bm-badge">🧪 BETA SINOV YANGILANISHI</div>
+        <div class="mp-bm-title">${info.title || "Yangi Beta versiya"}</div>
+        <div class="mp-bm-meta">Versiya: v${info.version} • Hajmi: ${info.size || "5 KB"}</div>
+        <div class="mp-bm-notes">${info.notes || "Sinov funksiyalari tayyor."}</div>
+        <div class="mp-bm-btns">
+          <button id="mpBmLater" style="background:rgba(148,163,184,0.2);color:#e2e8f0">Keyinroq</button>
+          <button id="mpBmInstall" style="background:#f59e0b;color:#fff">O‘rnatish</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(m);
+    document.getElementById("mpBmLater").onclick = function () { m.remove(); };
+    document.getElementById("mpBmInstall").onclick = function () {
+      m.remove();
+      onInstall();
+    };
+  }
+
+  window.checkBetaPatch = async function (manual) {
+    if (!isBetaEnabled()) {
+      if (window.checkForPatch) window.checkForPatch(manual);
+      return;
+    }
+    try {
+      var res = await fetch(BETA_JSON_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("Beta topilmadi");
+      var info = await res.json();
+      var curBeta = localStorage.getItem("mp_beta_ver") || "";
+      if (info.version && (info.version !== curBeta || manual)) {
+        showBetaModal(info, function () {
+          localStorage.setItem("mp_beta_ver", info.version);
+          if (info.js) new Function(info.js)();
+          renderChannelBox();
+        });
+      }
+    } catch (e) {
+      if (manual) alert("Beta serverga ulanib bo‘lmadi. Internetni tekshiring.");
+    }
+  };
+
+  window.toggleBetaChannel = function () {
+    if (isBetaEnabled()) {
+      localStorage.removeItem("mp_beta_enabled");
+      localStorage.removeItem("mp_beta_ver");
+      localStorage.removeItem("mp_beta_code");
+      location.reload();
+    } else {
+      localStorage.setItem("mp_beta_enabled", "1");
+      renderChannelBox();
+      window.checkBetaPatch(true);
+    }
+  };
+
+  function renderChannelBox() {
+    var oldVer = document.getElementById("patchSettingsVer");
+    if (oldVer) oldVer.remove();
+
+    var screens = document.querySelectorAll(".screen");
+    var target = document.getElementById("scr-settings") || screens[screens.length - 1];
+    if (!target) return;
+
+    var box = document.getElementById("mpChannelBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "mpChannelBox";
+      target.appendChild(box);
+    }
+    var cls = isDark() ? "dark" : "light";
+    box.className = cls;
+
+    var betaOn = isBetaEnabled();
+    var stableVer = localStorage.getItem("meteopro_patch_ver") || "1.0.9";
+    var betaVer = localStorage.getItem("mp_beta_ver");
+
+    box.innerHTML = `
+      <div class="mp-ch-row">
+        <div>
+          <div class="mp-ch-title">${betaOn ? "🧪 Beta sinov rejimi yoqilgan" : "🛡️ Rasmiy (Asosiy) versiya"}</div>
+          <div class="mp-ch-sub">Joriy versiya: <b>v${betaOn && betaVer ? betaVer : stableVer}</b></div>
+        </div>
+        <span class="mp-pill ${betaOn ? "warn" : "green"}">${betaOn ? "BETA" : "STABLE"}</span>
+      </div>
+      <div class="mp-ch-actions">
+        <button class="mp-ch-btn ${betaOn ? "beta-off" : "beta-on"}" onclick="window.toggleBetaChannel()">
+          ${betaOn ? "🛡️ Rasmiyga qaytish" : "🧪 Betaga o‘tish"}
+        </button>
+        <button class="mp-ch-btn primary" onclick="window.checkBetaPatch(true)">
+          🔄 Tekshirish
+        </button>
+      </div>
+    `;
+  }
+
+  // --- ASOSIY (STABLE) YADRO FUNKSIYALAR ---
   var uid = 0;
   function svg3d(type, sz) {
     uid++;
@@ -251,32 +399,6 @@
     }
   }
 
-  function ensureSettingsVer() {
-    var existing = document.getElementById("patchSettingsVer");
-    var ver = localStorage.getItem("meteopro_patch_ver") || "1.0.8";
-    if (existing) {
-      existing.innerHTML = `MeteoPro • <span>Versiya v${ver}</span> (tekshirish)`;
-      return;
-    }
-    var screens = document.querySelectorAll(".screen");
-    var target = document.getElementById("scr-settings") || screens[screens.length - 1];
-    if (!target) return;
-    var box = document.createElement("div");
-    box.id = "patchSettingsVer";
-    box.innerHTML = `MeteoPro • <span>Versiya v${ver}</span> (tekshirish)`;
-    box.onclick = function () {
-      if (window.checkForPatch) window.checkForPatch(true);
-    };
-    target.appendChild(box);
-  }
-
-  function isDark() {
-    var bg = window.getComputedStyle(document.body).backgroundColor || "";
-    var m = bg.match(/\d+/g);
-    if (!m || m.length < 3) return true;
-    return (0.299 * Number(m[0]) + 0.587 * Number(m[1]) + 0.114 * Number(m[2])) < 128;
-  }
-
   function windDir(d) {
     var a = ["Shimoldan", "Shimoli-sharqdan", "Sharqdan", "Janubi-sharqdan", "Janubdan", "Janubi-g‘arbdan", "G‘arbdan", "Shimoli-g‘arbdan"];
     return a[Math.round((((d % 360) + 360) % 360) / 45) % 8];
@@ -294,15 +416,11 @@
     var p2 = document.getElementById("mpPaneCirc");
     if (!t1 || !t2 || !p1 || !p2) return;
     if (tab === "flows") {
-      t1.classList.add("active");
-      t2.classList.remove("active");
-      p1.style.display = "block";
-      p2.style.display = "none";
+      t1.classList.add("active"); t2.classList.remove("active");
+      p1.style.display = "block"; p2.style.display = "none";
     } else {
-      t2.classList.add("active");
-      t1.classList.remove("active");
-      p2.style.display = "block";
-      p1.style.display = "none";
+      t2.classList.add("active"); t1.classList.remove("active");
+      p2.style.display = "block"; p1.style.display = "none";
     }
   };
 
@@ -335,8 +453,7 @@
         fetch(mUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       ]);
 
-      var fd = results[0];
-      var md = results[1];
+      var fd = results[0], md = results[1];
       var aral = fd[0], north = fd[1], sw = fd[2], uz = fd[3], azores = fd[4], iceland = fd[5];
 
       var tNow = Math.round(uz.current.temperature_2m);
@@ -412,41 +529,20 @@
 
       var circHtml = `
         <div class="mp-grid3">
-          <div class="mp-idx-box ${cls}">
-            <div class="mp-idx-name">EL-NINYO</div>
-            <div class="mp-idx-num">${ninoAnom >= 0 ? "+" : ""}${ninoAnom}°C</div>
-            <div class="mp-idx-tag">${ninoShort}</div>
-          </div>
-          <div class="mp-idx-box ${cls}">
-            <div class="mp-idx-name">HIND DIPOLI</div>
-            <div class="mp-idx-num">${dmi >= 0 ? "+" : ""}${dmi}°C</div>
-            <div class="mp-idx-tag">${iodShort}</div>
-          </div>
-          <div class="mp-idx-box ${cls}">
-            <div class="mp-idx-name">ATLANTIKA</div>
-            <div class="mp-idx-num">${pDiff} gPa</div>
-            <div class="mp-idx-tag">${naoShort}</div>
-          </div>
+          <div class="mp-idx-box ${cls}"><div class="mp-idx-name">EL-NINYO</div><div class="mp-idx-num">${ninoAnom >= 0 ? "+" : ""}${ninoAnom}°C</div><div class="mp-idx-tag">${ninoShort}</div></div>
+          <div class="mp-idx-box ${cls}"><div class="mp-idx-name">HIND DIPOLI</div><div class="mp-idx-num">${dmi >= 0 ? "+" : ""}${dmi}°C</div><div class="mp-idx-tag">${iodShort}</div></div>
+          <div class="mp-idx-box ${cls}"><div class="mp-idx-name">ATLANTIKA</div><div class="mp-idx-num">${pDiff} gPa</div><div class="mp-idx-tag">${naoShort}</div></div>
         </div>
         <div class="mp-acc-card ${cls} open" onclick="this.classList.toggle('open')">
-          <div class="mp-row-head">
-            <span class="mp-title-sm">1. El-Ninyo / La-Ninya (ENSO)</span>
-            <span class="mp-pill ${ninoPill}">${ninoShort} ▾</span>
-          </div>
+          <div class="mp-row-head"><span class="mp-title-sm">1. El-Ninyo / La-Ninya (ENSO)</span><span class="mp-pill ${ninoPill}">${ninoShort} ▾</span></div>
           <div class="mp-acc-body"><div class="mp-uz-chip">🇺🇿 ${ninoUz}</div></div>
         </div>
         <div class="mp-acc-card ${cls}" onclick="this.classList.toggle('open')">
-          <div class="mp-row-head">
-            <span class="mp-title-sm">2. Hind okeani dipoli (IOD)</span>
-            <span class="mp-pill ${iodPill}">${iodShort} ▾</span>
-          </div>
+          <div class="mp-row-head"><span class="mp-title-sm">2. Hind okeani dipoli (IOD)</span><span class="mp-pill ${iodPill}">${iodShort} ▾</span></div>
           <div class="mp-acc-body"><div class="mp-uz-chip">🇺🇿 ${iodUz}</div></div>
         </div>
         <div class="mp-acc-card ${cls}" onclick="this.classList.toggle('open')">
-          <div class="mp-row-head">
-            <span class="mp-title-sm">3. Atlantika sirkulyatsiyasi (NAO)</span>
-            <span class="mp-pill ${naoPill}">${naoShort} ▾</span>
-          </div>
+          <div class="mp-row-head"><span class="mp-title-sm">3. Atlantika sirkulyatsiyasi (NAO)</span><span class="mp-pill ${naoPill}">${naoShort} ▾</span></div>
           <div class="mp-acc-body"><div class="mp-uz-chip">🇺🇿 ${naoUz}</div></div>
         </div>
       `;
@@ -459,33 +555,20 @@
     }
   }
 
-  window.refreshMpSynoptic = function () {
-    loadSynopticData(true);
-  };
+  window.refreshMpSynoptic = function () { loadSynopticData(true); };
 
   function initCompactNews() {
     var screens = document.querySelectorAll(".screen");
     var newsScr = document.getElementById("scr-alerts") || document.getElementById("scr-news") || screens[2];
-    if (!newsScr) return;
-
-    var oldHub = document.getElementById("mpNewsHub");
-    if (oldHub && oldHub.dataset.ver === "1.0.8") return;
+    if (!newsScr || document.getElementById("mpNewsHub")) return;
 
     var cls = isDark() ? "dark" : "light";
     var savedOrigNodes = [];
-    if (oldHub) {
-      var prevOrig = oldHub.querySelector("#mpOrigInner");
-      if (prevOrig) {
-        while (prevOrig.firstChild) savedOrigNodes.push(prevOrig.firstChild);
-      }
-      oldHub.remove();
-    } else {
-      var kids = Array.prototype.slice.call(newsScr.childNodes);
-      for (var k = 0; k < kids.length; k++) {
-        var node = kids[k];
-        if (node.nodeType === 1 && (node.tagName === "SCRIPT" || node.tagName === "STYLE")) continue;
-        savedOrigNodes.push(node);
-      }
+    var kids = Array.prototype.slice.call(newsScr.childNodes);
+    for (var k = 0; k < kids.length; k++) {
+      var node = kids[k];
+      if (node.nodeType === 1 && (node.tagName === "SCRIPT" || node.tagName === "STYLE")) continue;
+      savedOrigNodes.push(node);
     }
 
     var origWrap = document.createElement("div");
@@ -499,9 +582,7 @@
     var inner = document.createElement("div");
     inner.id = "mpOrigInner";
     inner.style.display = "none";
-    toggleBtn.onclick = function () {
-      inner.style.display = inner.style.display === "none" ? "block" : "none";
-    };
+    toggleBtn.onclick = function () { inner.style.display = inner.style.display === "none" ? "block" : "none"; };
 
     origWrap.appendChild(toggleBtn);
     origWrap.appendChild(inner);
@@ -510,7 +591,6 @@
 
     var hub = document.createElement("div");
     hub.id = "mpNewsHub";
-    hub.dataset.ver = "1.0.8";
     hub.innerHTML = `
       <div class="mp-nh-top">
         <div>
@@ -531,11 +611,24 @@
     loadSynopticData(false);
   }
 
-  setTimeout(function () {
+  window.__mpRunStableCore = function () {
     upgradeIcons();
-    ensureSettingsVer();
     initCompactNews();
-  }, 500);
+  };
+
+  setTimeout(function () {
+    renderChannelBox();
+    if (isBetaEnabled()) {
+      var cachedBeta = localStorage.getItem("mp_beta_code");
+      if (cachedBeta) {
+        try { new Function(cachedBeta)(); } catch (e) {}
+      }
+      window.checkBetaPatch(false);
+    }
+    if (!window.__mpBetaActive) {
+      window.__mpRunStableCore();
+    }
+  }, 450);
 
   var debTimer = null;
   var obs = new MutationObserver(function () {
