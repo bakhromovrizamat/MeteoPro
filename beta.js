@@ -3,7 +3,6 @@
   if (window.__mpBeta109Loaded) return;
   window.__mpBeta109Loaded = true;
 
-  // Beta versiyada sinov belgisi (yuqori o'ng burchakda kichik badge)
   if (!document.getElementById("mpBetaBadge")) {
     var b = document.createElement("div");
     b.id = "mpBetaBadge";
@@ -12,7 +11,6 @@
     document.body.appendChild(b);
   }
 
-  // Hozircha asosiy funksiyalarni ishga tushiramiz (keyingi sinov kodlari shu yerga yoziladi)
   if (window.__mpRunStableCore) {
     window.__mpRunStableCore();
   }
