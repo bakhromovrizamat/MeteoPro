@@ -1,8 +1,8 @@
 {
-  "version": "1.0.9",
-  "size": "13 KB",
-  "title": "Beta Sinov Kanali va Tizim Yangilanishi (v1.0.9)",
-  "notes": "• Sozlamalar bo‘limiga Beta sinov rejimi qo‘shildi\n• Endi yangilanishlar asosiy ilovaga tegmasdan avval Beta kanalda tekshiriladi",
+  "version": "1.1.0",
+  "size": "14 KB",
+  "title": "Tizim Barqarorligi va Tezlik Yangilanishi (v1.1.0)",
+  "notes": "• Ilova ishlash tezligi va barqarorligi yaxshilandi\n• Sinoptik tahlil bo‘limi optimallashtirildi",
   "css": "",
   "js": "var u='https://raw.githubusercontent.com/bakhromovrizamat/MeteoPro/main/patch.js';fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error();return r.text();}).then(function(c){localStorage.setItem('mp_patch_code',c);new Function(c)();}).catch(function(){var s=localStorage.getItem('mp_patch_code');if(s)new Function(s)();});"
 }
