@@ -3517,5 +3517,99 @@ updateSettingsUI();
 if (appState.data) renderUI();
 loadForecast(false);
 </script>
+  <!-- OTA PATCH YANGILANISH OYNASI -->
+<div id="patchModal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.75); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#ffffff; color:#0f172a; width:100%; max-width:340px; border-radius:22px; padding:22px; box-shadow:0 20px 40px rgba(0,0,0,0.3); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+    <div style="font-size:11px; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.5px;">Tizim yangilanishi</div>
+    <h3 id="patchTitle" style="margin:6px 0 10px; font-size:18px; color:#0f172a;">Yangi patch mavjud</h3>
+    <pre id="patchNotes" style="white-space:pre-wrap; font-family:inherit; font-size:13px; line-height:1.5; color:#475569; background:#f8fafc; padding:11px; border-radius:12px; margin:0 0 14px; border:1px solid #e2e8f0;"></pre>
+    <div id="patchProgressWrap" style="display:none; margin-bottom:14px;">
+      <div style="height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+        <div id="patchProgressBar" style="width:0%; height:100%; background:#0284c7; transition:width 0.25s;"></div>
+      </div>
+      <div id="patchProgressText" style="font-size:11px; color:#64748b; margin-top:4px; text-align:right;">0%</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button onclick="document.getElementById('patchModal').style.display='none'" style="flex:1; padding:11px; border:none; border-radius:12px; background:#f1f5f9; color:#334155; font-weight:600; cursor:pointer;">Keyinroq</button>
+      <button id="patchInstallBtn" onclick="installAppPatch()" style="flex:1; padding:11px; border:none; border-radius:12px; background:#0284c7; color:#ffffff; font-weight:700; cursor:pointer;">Yangilash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const PATCH_URL = "https://raw.githubusercontent.com/bakhromovrizamat/MeteoPro/main/patch.json";
+    let pendingPatch = null;
+
+    // 1. Telefonga saqlangan oxirgi patchni ishga tushirish (internetsiz ham ishlaydi)
+    function applySavedPatch() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("meteopro_patch") || "null");
+        if (!saved) return;
+        if (saved.css) {
+          const st = document.createElement("style");
+          st.id = "meteopro-patch-css";
+          st.textContent = saved.css;
+          document.head.appendChild(st);
+        }
+        if (saved.js) {
+          const fn = new Function(saved.js);
+          fn();
+        }
+      } catch (e) {
+        console.warn("Patch xatosi sababli tozalandi:", e);
+        localStorage.removeItem("meteopro_patch");
+        localStorage.removeItem("meteopro_patch_ver");
+      }
+    }
+
+    // 2. GitHub'dan yangi patch bor-yo'qligini tekshirish
+    window.checkForPatch = async function (manual) {
+      try {
+        const res = await fetch(PATCH_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const remote = await res.json();
+        const currentVer = localStorage.getItem("meteopro_patch_ver") || "1.0.0";
+
+        if (remote.version && remote.version !== currentVer) {
+          pendingPatch = remote;
+          document.getElementById("patchTitle").textContent = `${remote.title || "Yangilanish"} (${remote.size || "KB"})`;
+          document.getElementById("patchNotes").textContent = remote.notes || "Yangi yaxshilanishlar kiritildi.";
+          document.getElementById("patchModal").style.display = "flex";
+        } else if (manual) {
+          alert("Sizda eng so‘nggi versiya o‘rnatilgan (v" + currentVer + ")");
+        }
+      } catch (e) {
+        if (manual) alert("Internet aloqasini tekshiring.");
+      }
+    };
+
+    // 3. "Yangilash" tugmasi bosilganda o'rnatish
+    window.installAppPatch = function () {
+      if (!pendingPatch) return;
+      document.getElementById("patchInstallBtn").disabled = true;
+      document.getElementById("patchProgressWrap").style.display = "block";
+
+      let p = 0;
+      const timer = setInterval(() => {
+        p += 25;
+        document.getElementById("patchProgressBar").style.width = p + "%";
+        document.getElementById("patchProgressText").textContent = p + "%";
+        if (p >= 100) {
+          clearInterval(timer);
+          localStorage.setItem("meteopro_patch", JSON.stringify(pendingPatch));
+          localStorage.setItem("meteopro_patch_ver", pendingPatch.version);
+          location.reload();
+        }
+      }, 160);
+    };
+
+    // Ilova to'liq yuklangach patchni qo'llash va yangisini tekshirish
+    window.addEventListener("load", function () {
+      applySavedPatch();
+      setTimeout(function () { window.checkForPatch(false); }, 2500);
+    });
+  })();
+</script>
 </body>
 </html>
