@@ -1,7 +1,7 @@
 {
-  "version": "1.0.9-beta.1",
-  "size": "4 KB",
-  "title": "MeteoPro Beta Sinov (v1.0.9-beta.1)",
-  "notes": "• Beta sinov kanali ishga tushirildi\n• Yangi funksiyalar endi asosiy ilovaga tegmasdan shu yerda tekshiriladi",
+  "version": "1.1.1-beta.2",
+  "size": "8 KB",
+  "title": "Sozlamalar → Dizayn uslubi Yangilanishi (Beta)",
+  "notes": "• Sozlamalardagi «Dizayn uslubi» bo‘limiga 3 ta yangi uslub qo‘shildi:\n  1) Liquid Glass Pro\n  2) AMOLED Qora\n  3) Aurora One UI\n• Klassik va Liquid Glass bilan to‘liq mos ishlaydi",
   "js": "var u='https://raw.githubusercontent.com/bakhromovrizamat/MeteoPro/main/beta.js';fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error();return r.text();}).then(function(c){localStorage.setItem('mp_beta_code',c);new Function(c)();}).catch(function(){var s=localStorage.getItem('mp_beta_code');if(s)new Function(s)();});"
 }
