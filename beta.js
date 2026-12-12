@@ -7,11 +7,19 @@
   var oldStyle = document.getElementById("mp-beta-theme-style");
   if (oldStyle) oldStyle.remove();
 
-  // Eski suzuvchi menyuni olib tashlash (endi Sozlamalar -> Dizayn uslubida)
   var oldBar = document.getElementById("mpThemeBar");
   if (oldBar) oldBar.remove();
 
+  var oldRow = document.getElementById("mpBetaThemeRow");
+  if (oldRow) oldRow.remove();
+
   var css = [
+    "/* Gorizontal siljib ketishni butunlay bloklash */",
+    "html, body, .screen {",
+    "  max-width: 100vw !important;",
+    "  overflow-x: hidden !important;",
+    "}",
+
     "#mpBetaBadge {",
     "  position: fixed; top: 8px; right: 10px; z-index: 9998;",
     "  background: rgba(245, 158, 11, 0.92); color: #fff;",
@@ -20,22 +28,34 @@
     "  box-shadow: 0 2px 8px rgba(0,0,0,0.22);",
     "}",
 
-    "/* Sozlamalar -> Dizayn uslubi ichidagi yangi tugmalar */",
+    "/* Sozlamalar -> Dizayn uslubi ostidagi ixcham 3 ustunli panel */",
+    "#mpBetaThemeRow {",
+    "  display: grid;",
+    "  grid-template-columns: repeat(3, minmax(0, 1fr));",
+    "  gap: 6px;",
+    "  width: 100%;",
+    "  box-sizing: border-box;",
+    "  padding: 6px 0 12px 0;",
+    "  margin-top: -2px;",
+    "  border-bottom: 1px solid rgba(148, 163, 184, 0.16);",
+    "}",
     ".mp-ds-opt {",
-    "  display: inline-flex; align-items: center; justify-content: center; gap: 5px;",
-    "  padding: 9px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700;",
-    "  border: 1px solid rgba(148, 163, 184, 0.28);",
+    "  display: flex; align-items: center; justify-content: center; gap: 4px;",
+    "  width: 100%; min-width: 0; box-sizing: border-box;",
+    "  padding: 8px 4px; border-radius: 11px;",
+    "  font-size: 11.5px; font-weight: 700; line-height: 1.2;",
+    "  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;",
+    "  border: 1px solid rgba(148, 163, 184, 0.25);",
     "  background: rgba(148, 163, 184, 0.12); color: inherit;",
-    "  cursor: pointer; transition: all 0.18s ease; box-sizing: border-box;",
-    "  flex: 1 1 calc(50% - 6px); min-width: 115px; text-align: center;",
+    "  cursor: pointer; transition: all 0.18s ease;",
     "}",
     ".mp-ds-opt.mp-ds-active {",
     "  background: #0284c7 !important; color: #ffffff !important;",
     "  border-color: #38bdf8 !important;",
-    "  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35) !important;",
+    "  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35) !important;",
     "}",
     ".mp-ds-dot {",
-    "  width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; flex-shrink: 0;",
+    "  width: 5px; height: 5px; border-radius: 50%; background: #f59e0b; flex-shrink: 0;",
     "}",
     ".mp-ds-opt.mp-ds-active .mp-ds-dot { background: #fde047; }",
 
@@ -135,16 +155,16 @@
   document.head.appendChild(style);
 
   var BETA_THEMES = [
-    { id: "theme3", label: "Liquid Glass Pro" },
-    { id: "theme5", label: "AMOLED Qora" },
-    { id: "theme10", label: "Aurora One UI" }
+    { id: "theme3", label: "Glass Pro" },
+    { id: "theme5", label: "AMOLED" },
+    { id: "theme10", label: "Aurora UI" }
   ];
 
   function tagSurfaces() {
     var all = document.querySelectorAll("div, nav, section, article, button");
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
-      if (el.id === "mpBetaBadge" || el.dataset.mpBetaOpt || el.dataset.mpSurface) continue;
+      if (el.id === "mpBetaBadge" || el.id === "mpBetaThemeRow" || el.dataset.mpBetaOpt || el.dataset.mpSurface) continue;
 
       var cs = window.getComputedStyle(el);
       var bg = cs.backgroundColor || "";
@@ -186,17 +206,16 @@
   };
 
   function injectIntoDesignStyleSection() {
-    var screens = document.querySelectorAll(".screen");
-    var settingsRoot = document.getElementById("scr-settings") || screens[screens.length - 1] || document.body;
-    if (!settingsRoot) return;
-
-    // Agar allaqachon qo'shilgan bo'lsa, holatini yangilaymiz
-    if (settingsRoot.querySelector("[data-mp-beta-opt]")) {
+    if (document.getElementById("mpBetaThemeRow")) {
       syncSettingsButtons();
       return;
     }
 
-    // "Klassik" va "Liquid Glass" tugmalari turgan konteynerni topamiz
+    var screens = document.querySelectorAll(".screen");
+    var settingsRoot = document.getElementById("scr-settings") || screens[screens.length - 1] || document.body;
+    if (!settingsRoot) return;
+
+    // "Klassik" tugmasini topamiz
     var leaves = settingsRoot.querySelectorAll("button, div, span, label");
     var klassikLeaf = null;
     for (var i = 0; i < leaves.length; i++) {
@@ -210,46 +229,45 @@
     }
     if (!klassikLeaf) return;
 
-    var groupEl = klassikLeaf.parentElement;
-    for (var up = 0; up < 3 && groupEl; up++) {
-      var gText = (groupEl.textContent || "").toLowerCase();
-      if (gText.indexOf("klassik") !== -1 && gText.indexOf("liquid") !== -1 && groupEl.querySelectorAll("*").length < 35) {
+    // "Klassik" va "Liquid Glass" ikkalasi turgan pill konteynerni topamiz
+    var pillBox = klassikLeaf.parentElement;
+    while (pillBox && pillBox !== settingsRoot) {
+      var pTxt = (pillBox.textContent || "").toLowerCase();
+      if (pTxt.indexOf("klassik") !== -1 && pTxt.indexOf("liquid") !== -1) {
         break;
       }
-      groupEl = groupEl.parentElement;
+      pillBox = pillBox.parentElement;
     }
-    if (!groupEl) return;
+    if (!pillBox || pillBox === settingsRoot) return;
 
-    // Asl tugmalarni aniqlaymiz va ularga bosilganda Beta dizaynni o'chirishni ulaymiz
-    var kids = Array.prototype.slice.call(groupEl.children);
-    var sampleBtn = null;
-    for (var k = 0; k < kids.length; k++) {
-      var child = kids[k];
-      if (child.dataset.mpBetaOpt) continue;
-      var cTxt = (child.textContent || "").trim().toLowerCase();
-      if (cTxt.indexOf("klassik") !== -1 || cTxt.indexOf("liquid") !== -1) {
-        if (!sampleBtn) sampleBtn = child;
-        if (!child.dataset.mpNativeHooked) {
-          child.dataset.mpNativeHooked = "1";
-          child.addEventListener("click", function () {
-            window.setMpBetaTheme("default");
-          }, true);
-        }
+    // Asl Klassik / Liquid Glass bosilganda Beta dizayn o'chishi uchun ulaymiz
+    var pillBtns = pillBox.querySelectorAll("button, div, span");
+    for (var b = 0; b < pillBtns.length; b++) {
+      var bTxt = (pillBtns[b].textContent || "").trim().toLowerCase();
+      if ((bTxt === "klassik" || bTxt === "liquid glass") && !pillBtns[b].dataset.mpNativeHooked) {
+        pillBtns[b].dataset.mpNativeHooked = "1";
+        pillBtns[b].addEventListener("click", function () {
+          window.setMpBetaTheme("default");
+        }, true);
       }
     }
 
-    // Konteyner 2 qatorga chiroyli sig'ishi uchun flex-wrap beramiz
-    groupEl.style.display = "flex";
-    groupEl.style.flexWrap = "wrap";
-    groupEl.style.gap = "8px";
+    // Asl qatorga (rowEl) tegmasdan, uning ostiga alohida 3 ustunli qator qo'shamiz
+    var rowEl = pillBox.parentElement;
+    if (!rowEl || !rowEl.parentNode) return;
 
-    for (var m = 0; m < kids.length; m++) {
-      if (!kids[m].dataset.mpBetaOpt) {
-        kids[m].style.flex = "1 1 calc(50% - 6px)";
-      }
+    // Agar rowEl ichida "Dizayn uslubi" yozuvi bo'lmasa, bir pog'ona yuqoriga chiqamiz
+    if ((rowEl.textContent || "").toLowerCase().indexOf("dizayn") === -1 && rowEl.parentElement && rowEl.parentElement !== settingsRoot) {
+      rowEl = rowEl.parentElement;
     }
 
-    // 3 ta yangi dizayn uslubi tugmasini qo'shamiz
+    // Asl qatorning pastki chizig'ini olib tashlaymiz, chiziq yangi panel ostida bo'ladi
+    rowEl.style.borderBottom = "none";
+    rowEl.style.paddingBottom = "6px";
+
+    var betaRow = document.createElement("div");
+    betaRow.id = "mpBetaThemeRow";
+
     var curTheme = localStorage.getItem("mp_beta_theme") || "default";
     BETA_THEMES.forEach(function (th) {
       var btn = document.createElement("button");
@@ -261,8 +279,10 @@
         e.stopPropagation();
         window.setMpBetaTheme(th.id);
       };
-      groupEl.appendChild(btn);
+      betaRow.appendChild(btn);
     });
+
+    rowEl.parentNode.insertBefore(betaRow, rowEl.nextSibling);
   }
 
   if (!document.getElementById("mpBetaBadge")) {
